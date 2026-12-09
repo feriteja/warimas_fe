@@ -1,4 +1,3 @@
-// components/ui/modal.tsx
 "use client";
 
 import { useRouter } from "next/navigation";
@@ -16,34 +15,38 @@ export default function Modal({ children }: { children: React.ReactNode }) {
 
   const onClick = (e: React.MouseEvent) => {
     if (e.target === overlay.current || e.target === wrapper.current) {
-      if (onDismiss) onDismiss();
+      onDismiss();
     }
   };
 
-  const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === "Escape") onDismiss();
-  };
-
   useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onDismiss();
+    };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
     <div
       ref={overlay}
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200"
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-foreground/50 p-4 backdrop-blur-xs animate-in fade-in duration-200"
       onClick={onClick}
     >
       <div
         ref={wrapper}
-        className="relative w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl animate-in zoom-in-95 duration-200"
+        className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-border bg-card shadow-2xl animate-in zoom-in-95 duration-200"
       >
         <button
+          type="button"
           onClick={onDismiss}
-          className="absolute right-4 top-4 rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors z-10"
+          aria-label="Tutup dialog"
+          className="absolute right-4 top-4 z-10 rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
         >
-          <X size={20} />
+          <X size={18} />
         </button>
         {children}
       </div>

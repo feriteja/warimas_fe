@@ -4,7 +4,7 @@ import { useState } from "react";
 import { reorder, saveOrderAsPackage } from "./actions";
 import { Order } from "@/types";
 import SavePackageModal from "./SavePackageModal";
-import { Loader2 } from "lucide-react";
+import { BookmarkPlus, Loader2, RotateCcw } from "lucide-react";
 
 export default function OrderActionButtons({ order }: { order: Order }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -17,30 +17,37 @@ export default function OrderActionButtons({ order }: { order: Order }) {
   const handleBuyAgain = async () => {
     try {
       setIsReordering(true);
-      const res = await reorder(order.items);
-
+      await reorder(order.items);
       setIsReordering(false);
-    } catch (error) {
+    } catch {
       setIsReordering(false);
     }
   };
 
   return (
     <>
-      <div className="space-y-3">
+      <div className="space-y-2.5">
         <button
+          type="button"
           onClick={handleBuyAgain}
           disabled={isReordering}
-          className="w-full cursor-pointer bg-green-600 hover:bg-green-700 text-white font-semibold py-3 rounded-lg shadow-sm transition-all flex justify-center items-center gap-2"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-sm font-bold text-primary-foreground shadow-xs transition-all hover:bg-primary/90 active:scale-[0.98] disabled:opacity-60"
         >
-          {isReordering && <Loader2 className="w-4 h-4 animate-spin" />}
-          Beli Lagi
+          {isReordering ? (
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <RotateCcw className="h-4 w-4" aria-hidden="true" />
+          )}
+          <span>Beli Lagi</span>
         </button>
+
         <button
+          type="button"
           onClick={() => setIsModalOpen(true)}
-          className="w-full cursor-pointer bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold py-3 rounded-lg shadow-sm transition-all flex justify-center items-center gap-2"
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-card py-3 text-sm font-bold text-foreground transition-colors hover:border-primary/40 hover:bg-accent hover:text-accent-foreground"
         >
-          Simpan Paket
+          <BookmarkPlus className="h-4 w-4 text-primary" aria-hidden="true" />
+          <span>Simpan sebagai Paket</span>
         </button>
       </div>
 

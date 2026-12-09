@@ -1,6 +1,7 @@
 import { graphqlFetch } from "@/lib/graphql/fetcher";
 import {
   CONFIRM_CHECKOUT_SESSION,
+  CREATE_POS_ORDER,
   CREATE_SESSION_CHECKOUT,
   UPDATE_SESSION_ADDRESS,
   UPDATE_SESSION_PAYMENT_METHOD,
@@ -17,6 +18,8 @@ import {
   CheckoutSessionType,
   ConfirmCheckoutSessionResponse,
   CreateCheckoutSessionInput,
+  CreatePosOrderInput,
+  CreatePosOrderResponse,
   Order,
   OrderFilterInput,
   OrderList,
@@ -178,4 +181,19 @@ export async function updateOrderStatus({
     cache: "force-cache",
     variables: { orderId, status },
   }).then((res) => res.orderDetailByExternalId);
+}
+
+export async function createPosOrder(
+  input: CreatePosOrderInput,
+): Promise<CreatePosOrderResponse> {
+  const res = await graphqlFetch<
+    { createPosOrder: CreatePosOrderResponse },
+    { input: CreatePosOrderInput }
+  >(CREATE_POS_ORDER, {
+    variables: { input },
+    cache: "no-store",
+    isStrict: true,
+  });
+
+  return res.createPosOrder;
 }

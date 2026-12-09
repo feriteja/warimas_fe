@@ -8,6 +8,8 @@ import { register as registerService } from "@/services/auth.service";
 import { GoogleButonRegister } from "@/components/GoogleButon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getProfile, updateProfile } from "@/services/user.service";
@@ -22,6 +24,7 @@ type RegisterFormValues = z.infer<typeof RegisterSchema>;
 
 export default function RegisterForm() {
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const router = useRouter();
 
@@ -42,7 +45,6 @@ export default function RegisterForm() {
 
     try {
       const result = await registerService({
-        // name: data.name,
         email: data.email,
         password: data.password,
       });
@@ -58,10 +60,10 @@ export default function RegisterForm() {
 
       router.push("/");
     } catch (err: any) {
-      if (err.message.includes("already exists")) {
+      if (err?.message?.includes("already exists")) {
         setFormError("Email sudah terdaftar");
       } else {
-        setFormError("Terjadi kesalahan saat mendaftar");
+        setFormError("Terjadi kesalahan saat mendaftar. Silakan coba lagi.");
       }
     } finally {
       setLoading(false);
@@ -69,50 +71,109 @@ export default function RegisterForm() {
   };
 
   return (
-    <div className="w-full flex items-center justify-center">
-      <div className="w-full flex flex-col bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8">
-        <h1 className="text-2xl font-semibold mb-6">Daftar ke warimas</h1>
+    <div className="w-full">
+      <div className="flex w-full flex-col rounded-3xl border border-border/80 bg-card p-6 shadow-[0_12px_36px_-16px_rgba(20,33,26,0.12)] sm:p-8">
+        {/* Brand Header */}
+        <div className="mb-6 flex flex-col items-center text-center">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent p-2">
+            <div className="relative h-8 w-8">
+              <Image
+                src="/logo/logonobgnoword.png"
+                alt="Warimas"
+                fill
+                sizes="32px"
+                className="object-contain"
+              />
+            </div>
+          </div>
+          <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
+            Daftar akun wari<span className="text-primary">mas</span>
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Belanja bahan segar & sembako jadi lebih praktis
+          </p>
+        </div>
 
         {formError && (
-          <div className="bg-red-50 text-red-600 border border-red-200 p-3 rounded-md text-sm mb-4">
+          <div
+            role="alert"
+            className="mb-4 rounded-xl border border-brand-coral/30 bg-brand-coral-soft px-3.5 py-2.5 text-sm font-medium text-brand-coral"
+          >
             {formError}
           </div>
         )}
 
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
           <div>
+            <label
+              htmlFor="register-name"
+              className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted-foreground"
+            >
+              Nama Lengkap
+            </label>
             <Input
+              id="register-name"
+              autoComplete="name"
               {...register("name")}
-              placeholder="Nama Lengkap"
-              className="h-12 text-base rounded-xl border-gray-300 focus:ring-2 focus:ring-[#6ab880]"
+              placeholder="Nama lengkap Anda"
+              className="h-11 rounded-xl border-input bg-surface-subtle text-sm focus-visible:border-primary focus-visible:bg-card focus-visible:ring-primary/20"
             />
             {errors.name && (
-              <p className="text-red-500 text-sm mt-1">{errors.name.message}</p>
+              <p className="mt-1 text-xs font-medium text-brand-coral">
+                {errors.name.message}
+              </p>
             )}
           </div>
 
           <div>
+            <label
+              htmlFor="register-email"
+              className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted-foreground"
+            >
+              Email
+            </label>
             <Input
+              id="register-email"
+              type="email"
+              autoComplete="email"
               {...register("email")}
-              placeholder="Email"
-              className="h-12 text-base rounded-xl border-gray-300 focus:ring-2 focus:ring-[#6ab880]"
+              placeholder="nama@email.com"
+              className="h-11 rounded-xl border-input bg-surface-subtle text-sm focus-visible:border-primary focus-visible:bg-card focus-visible:ring-primary/20"
             />
             {errors.email && (
-              <p className="text-red-500 text-sm mt-1">
+              <p className="mt-1 text-xs font-medium text-brand-coral">
                 {errors.email.message}
               </p>
             )}
           </div>
 
           <div>
-            <Input
-              type="password"
-              {...register("password")}
-              placeholder="Password"
-              className="h-12 text-base rounded-xl border-gray-300 focus:ring-2 focus:ring-[#6ab880]"
-            />
+            <label
+              htmlFor="register-password"
+              className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted-foreground"
+            >
+              Password
+            </label>
+            <div className="relative">
+              <Input
+                id="register-password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
+                {...register("password")}
+                placeholder="Minimal 8 karakter"
+                className="h-11 rounded-xl border-input bg-surface-subtle pr-11 text-sm focus-visible:border-primary focus-visible:bg-card focus-visible:ring-primary/20"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? "Sembunyikan password" : "Lihat password"}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
             {errors.password && (
-              <p className="text-red-500 text-sm mt-1">
+              <p className="mt-1 text-xs font-medium text-brand-coral">
                 {errors.password.message}
               </p>
             )}
@@ -121,40 +182,45 @@ export default function RegisterForm() {
           <Button
             type="submit"
             disabled={loading}
-            className="w-full h-12 text-base font-semibold rounded-xl bg-[#6ab880] hover:bg-[#82cb97] disabled:bg-gray-300"
+            className="mt-1 h-11 w-full rounded-xl bg-primary text-sm font-bold text-primary-foreground shadow-xs transition-all hover:bg-primary/90 active:scale-[0.99]"
           >
-            {loading ? "Memproses..." : "Daftar"}
+            {loading ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                <span>Mendaftarkan...</span>
+              </>
+            ) : (
+              "Daftar Sekarang"
+            )}
           </Button>
         </form>
 
-        <div className="flex items-center my-6">
-          <div className="flex-1 h-px bg-gray-200" />
-          <span className="px-4 text-sm text-gray-500">
-            Daftar lebih cepat dengan
+        <div className="my-5 flex items-center">
+          <div className="h-px flex-1 bg-border" />
+          <span className="px-3 text-xs font-medium text-muted-foreground">
+            atau daftar lebih cepat
           </span>
-          <div className="flex-1 h-px bg-gray-200" />
+          <div className="h-px flex-1 bg-border" />
         </div>
 
-        <div className="flex justify-center gap-4">
+        <div className="flex justify-center">
           <GoogleButonRegister text="Daftar dengan Google" />
         </div>
 
-        <div className="text-center mt-6 text-sm">
+        <div className="mt-6 text-center text-sm text-muted-foreground">
+          Sudah punya akun?{" "}
           <Link
             href="/login"
-            className="text-blue-600 font-medium hover:underline"
+            className="font-bold text-primary hover:underline"
           >
-            Sudah punya akun? Masuk
+            Masuk di sini
           </Link>
         </div>
 
-        <footer className="text-center mt-10">
-          <p className="text-[11px] text-gray-500">
+        <footer className="mt-8 border-t border-border/70 pt-5 text-center">
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
             Dengan mendaftar, kamu menyetujui Kebijakan Privasi dan Syarat &
             Ketentuan Warimas.
-          </p>
-          <p className="text-gray-400 text-xs mt-4 font-medium">
-            warimas — All Rights Reserved
           </p>
         </footer>
       </div>

@@ -1,62 +1,60 @@
 import { notFound } from "next/navigation";
 import { formatIDR } from "@/lib/utils";
 import {
-  ChevronLeft,
-  Printer,
-  HelpCircle,
   CheckCircle2,
-  Circle,
-  Package,
+  ChevronLeft,
   CreditCard,
   MapPin,
-  User,
+  Package,
   Phone,
+  Printer,
+  User,
 } from "lucide-react";
 import Link from "next/link";
 import HeaderProgressTrackVertical from "@/components/orders/HeaderProgressTrackVertical";
 import HeaderProgressTrackHorizontal from "@/components/orders/HeaderProgressTrackHorizontal";
+import { SafeImage } from "@/components/SafeImage";
 import { cookies } from "next/headers";
 import { getOrderDetail } from "@/services/order.service";
 import OrderActionButtons from "./OrderActionButtons";
 
 interface PageProps {
-  params: { orderId: string };
+  params: Promise<{ orderId: string }>;
 }
 
 export default async function OrderDetailPage({ params }: PageProps) {
   const cookieStore = await cookies();
-  const orderId = params.orderId;
+  const { orderId } = await params;
 
-  const response = await getOrderDetail({
+  const order = await getOrderDetail({
     externalId: orderId,
     cookieHeader: cookieStore.toString(),
   });
-  if (!response || !response) notFound();
+  if (!order) notFound();
 
-  const order = response;
-  const { shipping, pricing, items, user } = order;
+  const { shipping, pricing, items } = order;
 
   return (
-    <main className="min-h-screen bg-gray-100/80 py-8 px-4 sm:px-6 font-sans text-gray-800">
-      <div className="max-w-6xl mx-auto space-y-6">
+    <main className="min-h-screen bg-background px-4 py-6 text-foreground sm:px-6 sm:py-8 lg:px-8">
+      <div className="mx-auto max-w-6xl space-y-6">
         {/* 1. TOP NAVIGATION & ACTIONS */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <Link
             href="/orders"
-            className="flex items-center text-sm font-medium text-gray-600 hover:text-gray-900"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-primary"
           >
-            <ChevronLeft className="w-4 h-4 mr-1" />
-            Kembali ke Pesanan
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            <span>Kembali ke Pesanan</span>
           </Link>
-          <div className="flex gap-3">
-            <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition">
-              <Printer className="w-4 h-4" />
-              Faktur
-            </button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition">
-              <HelpCircle className="w-4 h-4" />
-              Bantuan
-            </button>
+
+          <div className="flex flex-wrap gap-2.5">
+            <Link
+              href={`/invoice/${order.externalId}`}
+              className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2 text-xs font-bold text-foreground shadow-2xs transition-colors hover:border-primary/40 hover:bg-accent hover:text-accent-foreground sm:text-sm"
+            >
+              <Printer className="h-4 w-4 text-primary" aria-hidden="true" />
+              <span>Lihat Faktur</span>
+            </Link>
           </div>
         </div>
 
@@ -69,176 +67,175 @@ export default async function OrderDetailPage({ params }: PageProps) {
         </div>
 
         {/* 3. MAIN CONTENT GRID */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* LEFT: ITEMS & SHIPPING (Span 2) */}
-          <div className="lg:col-span-2 space-y-6">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          {/* LEFT: ITEMS & SHIPPING */}
+          <div className="space-y-6 lg:col-span-8">
             {/* Items Section */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-              <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-                <h3 className="font-semibold text-gray-900">Barang Dipesan</h3>
-                <span className="text-sm text-gray-500">
+            <section className="overflow-hidden rounded-3xl border border-border/80 bg-card shadow-[0_1px_3px_rgba(20,33,26,0.04)]">
+              <div className="flex items-center justify-between border-b border-border/70 px-6 py-4">
+                <div className="flex items-center gap-2.5">
+                  <Package className="h-4 w-4 text-primary" aria-hidden="true" />
+                  <h2 className="text-base font-bold text-foreground">
+                    Barang Dipesan
+                  </h2>
+                </div>
+                <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-bold text-muted-foreground tabular-nums">
                   {items.length} barang
                 </span>
               </div>
-              <div className="divide-y divide-gray-100">
+
+              <div className="divide-y divide-border/70">
                 {items.map((item) => (
-                  <div key={item.id} className="p-6 flex gap-4">
-                    {/* Image */}
-                    <div className="w-24 h-24 bg-gray-100 rounded-md border border-gray-200 flex-shrink-0 overflow-hidden">
-                      {item.variant.imageUrl ? (
-                        <img
-                          src={item.variant.imageUrl}
-                          alt={item.variant.name}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-gray-400">
-                          <Package className="w-8 h-8 opacity-50" />
-                        </div>
-                      )}
+                  <div key={item.id} className="flex items-start gap-4 p-5 sm:p-6">
+                    <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-border/70 bg-surface-subtle">
+                      <SafeImage
+                        src={item.variant.imageUrl}
+                        alt={item.variant.productName}
+                        fill
+                        sizes="80px"
+                        className="object-cover"
+                      />
                     </div>
 
-                    {/* Content */}
-                    <div className="flex-1">
-                      <h4 className="font-medium text-gray-900 text-lg">
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-sm font-bold text-foreground sm:text-base">
                         {item.variant.productName}
-                      </h4>
-                      <p className="text-gray-500 text-sm mb-3">
+                      </h3>
+                      <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
                         {item.variant.name}
                       </p>
-                      <div className="items-center gap-2 text-sm text-gray-600 bg-gray-50 inline-flex px-2 py-1 rounded border border-gray-100">
+                      <div className="mt-2 inline-flex items-center gap-2 rounded-lg border border-border/70 bg-surface-subtle px-2.5 py-1 text-xs font-medium text-muted-foreground tabular-nums">
                         <span>Jml: {item.quantity}</span>
-                        <span className="text-gray-300">|</span>
+                        <span aria-hidden="true">•</span>
                         <span>{formatIDR(item.pricing.price)} / unit</span>
                       </div>
                     </div>
 
-                    {/* Price */}
-                    <div className="text-right">
-                      <p className="font-semibold text-gray-900">
+                    <div className="shrink-0 text-right">
+                      <p className="text-sm font-extrabold text-foreground tabular-nums sm:text-base">
                         {formatIDR(item.pricing.subtotal)}
                       </p>
                     </div>
                   </div>
                 ))}
               </div>
-            </div>
+            </section>
 
-            {/* Shipping Info Box */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-              <div className="px-6 py-4 border-b border-gray-200">
-                <h3 className="font-semibold text-gray-900">
+            {/* Shipping Info */}
+            <section className="overflow-hidden rounded-3xl border border-border/80 bg-card shadow-[0_1px_3px_rgba(20,33,26,0.04)]">
+              <div className="border-b border-border/70 px-6 py-4">
+                <h2 className="text-base font-bold text-foreground">
                   Detail Pengiriman
-                </h3>
+                </h2>
               </div>
-              <div className="p-6 grid md:grid-cols-2 gap-8">
-                <div className="flex gap-3">
-                  <MapPin className="w-5 h-5 text-gray-400 mt-0.5" />
+              <div className="grid gap-6 p-6 md:grid-cols-2">
+                <div className="flex items-start gap-3.5">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-accent text-primary">
+                    <MapPin className="h-5 w-5" aria-hidden="true" />
+                  </div>
                   <div>
-                    <p className="text-sm font-semibold text-gray-900 mb-1">
+                    <p className="mb-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                       Alamat Pengiriman
                     </p>
-                    <div className="text-sm text-gray-600 leading-relaxed">
-                      <p>{shipping.address.addressLine1}</p>
+                    <div className="space-y-0.5 text-sm leading-relaxed text-muted-foreground">
+                      <p className="font-semibold text-foreground">
+                        {shipping.address.addressLine1}
+                      </p>
                       {shipping.address.addressLine2 && (
                         <p>{shipping.address.addressLine2}</p>
                       )}
                       <p>
-                        {shipping.address.city}, {shipping.address.province}
+                        {shipping.address.city}, {shipping.address.province}{" "}
+                        {shipping.address.postalCode}
                       </p>
-                      <p>{shipping.address.postalCode}</p>
-                      <p className="mt-1 font-medium">
-                        {shipping.address.country}
-                      </p>
+                      <p>{shipping.address.country}</p>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex gap-3">
-                  <User className="w-5 h-5 text-gray-400 mt-0.5" />
+                <div className="flex items-start gap-3.5">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-accent text-primary">
+                    <User className="h-5 w-5" aria-hidden="true" />
+                  </div>
                   <div>
-                    <p className="text-sm font-semibold text-gray-900 mb-1">
-                      Info Kontak
+                    <p className="mb-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                      Penerima & Kontak
                     </p>
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm font-bold text-foreground">
                       {shipping.address.receiverName}
                     </p>
-                    <div className="flex items-center gap-2 mt-1 text-sm text-gray-600">
-                      <Phone className="w-3 h-3" />
-                      {shipping.address.phone}
+                    <div className="mt-1.5 flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
+                      <Phone className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                      <span>{shipping.address.phone}</span>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
+            </section>
           </div>
 
-          {/* RIGHT: SIDEBAR (Span 1) */}
-          <div className="space-y-6">
-            {/* Payment Summary */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-              <div className="px-6 py-4 border-b border-gray-200 bg-gray-50/50">
-                <h3 className="font-semibold text-gray-900">
+          {/* RIGHT: SIDEBAR */}
+          <aside className="space-y-5 lg:col-span-4">
+            <div className="overflow-hidden rounded-3xl border border-border/80 bg-card shadow-[0_8px_30px_-14px_rgba(20,33,26,0.1)] lg:sticky lg:top-24">
+              <div className="border-b border-border/70 bg-surface-subtle/70 px-6 py-4">
+                <h2 className="text-base font-bold text-foreground">
                   Ringkasan Pesanan
-                </h3>
+                </h2>
               </div>
-              <div className="p-6 space-y-3">
-                <div className="flex justify-between text-sm text-gray-600">
+
+              <div className="space-y-3 p-6">
+                <div className="flex justify-between text-sm text-muted-foreground">
                   <span>Subtotal Barang</span>
-                  <span>{formatIDR(pricing.subtotal)}</span>
+                  <span className="font-semibold text-foreground tabular-nums">
+                    {formatIDR(pricing.subtotal)}
+                  </span>
                 </div>
-                <div className="flex justify-between text-sm text-gray-600">
+                <div className="flex justify-between text-sm text-muted-foreground">
                   <span>Pengiriman</span>
-                  <span>{formatIDR(pricing.shippingFee)}</span>
+                  <span className="font-semibold text-foreground tabular-nums">
+                    {formatIDR(pricing.shippingFee)}
+                  </span>
                 </div>
-                <div className="flex justify-between text-sm text-gray-600">
-                  <span>Pajak (11%)</span>
-                  <span>{formatIDR(pricing.tax)}</span>
+                <div className="flex justify-between text-sm text-muted-foreground">
+                  <span>PPN (11%)</span>
+                  <span className="font-semibold text-foreground tabular-nums">
+                    {formatIDR(pricing.tax)}
+                  </span>
                 </div>
 
-                <div className="my-4 border-t border-dashed border-gray-200"></div>
+                <div className="my-3 border-t border-dashed border-border" />
 
-                <div className="flex justify-between items-center">
-                  <span className="font-bold text-gray-900">Total Belanja</span>
-                  <span className="font-bold text-xl text-gray-900">
+                <div className="flex items-baseline justify-between">
+                  <span className="text-sm font-bold text-foreground">
+                    Total Belanja
+                  </span>
+                  <span className="text-xl font-extrabold text-primary tabular-nums">
                     {formatIDR(pricing.total)}
                   </span>
                 </div>
               </div>
 
               {/* Status Action */}
-              <div className="p-4 bg-gray-50 border-t border-gray-200 rounded-b-xl">
+              <div className="border-t border-border/70 bg-surface-subtle/60 p-5">
                 {order.status === "PENDING_PAYMENT" ? (
-                  <button className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg shadow-sm transition-all">
-                    Bayar Sekarang
-                  </button>
+                  <Link
+                    href={`/checkout/payment/${order.externalId}`}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-sm font-bold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90"
+                  >
+                    <CreditCard className="h-4 w-4" aria-hidden="true" />
+                    <span>Bayar Sekarang</span>
+                  </Link>
                 ) : order.status === "COMPLETED" ? (
                   <OrderActionButtons order={order} />
                 ) : (
-                  <div className="flex items-center justify-center gap-2 text-green-700 font-medium bg-green-100 py-2 rounded-lg">
-                    <CheckCircle2 className="w-5 h-5" />
-                    Pembayaran Berhasil
+                  <div className="flex items-center justify-center gap-2 rounded-xl bg-accent py-2.5 text-sm font-bold text-accent-foreground">
+                    <CheckCircle2 className="h-4 w-4 text-primary" aria-hidden="true" />
+                    <span>Pembayaran Terverifikasi</span>
                   </div>
                 )}
               </div>
             </div>
-
-            {/* Need Help Card */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-              <h4 className="font-medium text-gray-900 mb-2">
-                Ada pertanyaan?
-              </h4>
-              <p className="text-sm text-gray-500 mb-4">
-                Jika ada masalah dengan pesanan Anda, hubungi tim dukungan kami.
-              </p>
-              <Link
-                href="#"
-                className="text-blue-600 text-sm font-medium hover:underline"
-              >
-                Kunjungi Pusat Bantuan &rarr;
-              </Link>
-            </div>
-          </div>
+          </aside>
         </div>
       </div>
     </main>

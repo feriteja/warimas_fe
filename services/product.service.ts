@@ -1,5 +1,9 @@
 import { graphqlFetch } from "@/lib/graphql/fetcher";
-import { ADD_PRODUCT, ADD_PRODUCT_VARIANT } from "@/lib/graphql/mutations";
+import {
+  ADD_PRODUCT,
+  ADD_PRODUCT_VARIANT,
+  UPDATE_PRODUCT_VARIANTS,
+} from "@/lib/graphql/mutations";
 import {
   GET_PRODUCT_DETAIL,
   GET_PRODUCT_HOME_LIST,
@@ -14,6 +18,7 @@ import {
   ProductsHomeListType,
   ProductSortInput,
   ProductType,
+  UpdateProductVariantInput,
   VariantType,
 } from "@/types";
 
@@ -44,6 +49,22 @@ export async function addProductVariants(
     cache: "no-store",
     isStrict: true,
   }).then((res) => res.createVariants);
+}
+
+/**
+ * mutation UpdateVariants($input: [UpdateVariant]!)
+ */
+export async function updateProductVariants(
+  input: UpdateProductVariantInput[],
+): Promise<VariantType[]> {
+  return graphqlFetch<
+    { updateVariants: VariantType[] },
+    { input: UpdateProductVariantInput[] }
+  >(UPDATE_PRODUCT_VARIANTS, {
+    variables: { input },
+    cache: "no-store",
+    isStrict: true,
+  }).then((res) => res.updateVariants);
 }
 
 /* ----------------------------------

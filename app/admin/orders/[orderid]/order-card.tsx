@@ -1,7 +1,7 @@
 "use client";
 
 import { Order, OrderStatus } from "@/types";
-import { updateOrderStatus } from "../actions";
+import { updateOrderStatus } from "@/services/order.service";
 import { useState, useTransition } from "react";
 import {
   Calendar,
@@ -10,12 +10,6 @@ import {
   User,
   ChevronDown,
   Loader2,
-  CheckCircle2,
-  AlertCircle,
-  Truck,
-  CreditCard,
-  XCircle,
-  Clock,
 } from "lucide-react";
 import { ADMIN_ORDER_STATUSES } from "./client";
 
@@ -46,56 +40,56 @@ export function OrderCard({ order }: { order: Order }) {
 
     setIsStatusOpen(false);
     startTransition(async () => {
-      await updateOrderStatus(order.id, newStatus);
+      await updateOrderStatus({ orderId: order.id, status: newStatus });
     });
   };
 
   return (
-    <div className="group bg-white border border-gray-200 rounded-xl overflow-hidden hover:border-blue-500/30 hover:shadow-lg hover:shadow-blue-500/5 transition-all duration-300">
+    <article className="group overflow-hidden rounded-3xl border border-border/80 bg-card shadow-[0_1px_3px_rgba(20,33,26,0.04)] transition-all hover:border-primary/35 hover:shadow-md">
       {/* Header */}
-      <div className="px-6 py-4 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gray-50/50">
-        <div className="flex items-center gap-4">
-          <div className="p-2.5 bg-white rounded-lg border border-gray-200 shadow-sm text-blue-600">
-            <Package size={20} />
+      <div className="flex flex-col justify-between gap-4 border-b border-border/70 bg-surface-subtle/70 px-6 py-4 sm:flex-row sm:items-center">
+        <div className="flex items-center gap-3.5">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-accent text-primary">
+            <Package size={19} aria-hidden="true" />
           </div>
           <div>
-            <div className="flex items-center gap-3 mb-1">
-              <span className="font-bold text-gray-900 tracking-tight">
+            <div className="mb-0.5 flex items-center gap-2.5">
+              <span className="font-mono text-sm font-bold text-foreground">
                 #{order.invoiceNumber || order.externalId}
               </span>
               <StatusBadge status={order.status} />
             </div>
-            <div className="flex items-center gap-2 text-xs text-gray-500 font-medium">
-              <Calendar size={14} />
+            <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+              <Calendar size={13} aria-hidden="true" />
               <span>{formatDate(order.timestamps.createdAt)}</span>
             </div>
           </div>
         </div>
 
         <div className="flex items-center gap-4">
-          <div className="text-right hidden sm:block">
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-0.5">
-              Total Pembayaran
+          <div className="hidden text-right sm:block">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              Total Payment
             </p>
-            <p className="text-lg font-bold text-gray-900">
+            <p className="text-lg font-extrabold text-primary tabular-nums">
               {formatCurrency(order.pricing.total)}
             </p>
           </div>
 
-          {/* Status Action Dropdown */}
           <div className="relative">
             <button
-              onClick={() => setIsStatusOpen(!isStatusOpen)}
+              type="button"
+              onClick={() => setIsStatusOpen((v) => !v)}
               disabled={isPending}
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 focus:ring-2 focus:ring-blue-500/20 disabled:opacity-70 transition-all"
+              className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-bold text-foreground transition-colors hover:border-primary/40 hover:bg-accent hover:text-accent-foreground disabled:opacity-60"
             >
               {isPending ? (
-                <Loader2 size={16} className="animate-spin" />
+                <Loader2 size={14} className="animate-spin text-primary" />
               ) : (
-                "Ubah Status"
+                "Update Status"
               )}
               <ChevronDown
-                size={16}
+                size={14}
                 className={`transition-transform ${
                   isStatusOpen ? "rotate-180" : ""
                 }`}
@@ -108,23 +102,24 @@ export function OrderCard({ order }: { order: Order }) {
                   className="fixed inset-0 z-10"
                   onClick={() => setIsStatusOpen(false)}
                 />
-                <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-100 z-20 py-1 animate-in fade-in zoom-in-95 duration-100">
+                <div className="absolute right-0 z-20 mt-2 w-48 overflow-hidden rounded-2xl border border-border bg-popover p-1.5 shadow-xl animate-in fade-in zoom-in-95 duration-100">
                   {ADMIN_ORDER_STATUSES.filter((s) => s.key !== "ALL").map(
                     (status) => (
                       <button
+                        type="button"
                         key={status.key}
                         onClick={() =>
                           handleStatusChange(status.key as OrderStatus)
                         }
-                        className={`w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50 transition-colors ${
+                        className={`w-full rounded-xl px-3.5 py-2 text-left text-xs font-semibold transition-colors ${
                           order.status === status.key
-                            ? "text-blue-600 font-medium bg-blue-50"
-                            : "text-gray-700"
+                            ? "bg-accent text-accent-foreground"
+                            : "text-foreground/85 hover:bg-surface-subtle"
                         }`}
                       >
                         {status.label}
                       </button>
-                    )
+                    ),
                   )}
                 </div>
               </>
@@ -134,26 +129,30 @@ export function OrderCard({ order }: { order: Order }) {
       </div>
 
       {/* Body */}
-      <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-8">
-        {/* Customer Info */}
+      <div className="grid grid-cols-1 gap-6 p-6 md:grid-cols-2">
         <div className="space-y-4">
           <div className="flex items-start gap-3">
-            <User size={18} className="text-gray-400 mt-0.5" />
+            <User size={17} className="mt-0.5 text-primary" aria-hidden="true" />
             <div>
-              <p className="text-sm font-medium text-gray-900">
-                Informasi Pembeli
+              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                Customer Info
               </p>
-              <p className="text-sm text-gray-500">ID: {order.user.id}</p>
-              {/* Add email/name if available in type */}
+              <p className="mt-0.5 font-mono text-xs font-semibold text-foreground">
+                ID: {order.user.id}
+              </p>
             </div>
           </div>
           <div className="flex items-start gap-3">
-            <MapPin size={18} className="text-gray-400 mt-0.5" />
+            <MapPin
+              size={17}
+              className="mt-0.5 text-primary"
+              aria-hidden="true"
+            />
             <div>
-              <p className="text-sm font-medium text-gray-900">
-                Alamat Pengiriman
+              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                Shipping Address
               </p>
-              <p className="text-sm text-gray-600 leading-relaxed mt-1">
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                 {order.shipping.address.addressLine1}
                 {order.shipping.address.city &&
                   `, ${order.shipping.address.city}`}
@@ -164,48 +163,47 @@ export function OrderCard({ order }: { order: Order }) {
           </div>
         </div>
 
-        {/* Items Preview */}
-        <div className="bg-gray-50 rounded-lg p-4 border border-gray-100">
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">
-            Item Pesanan
+        <div className="rounded-2xl border border-border/70 bg-surface-subtle/60 p-4">
+          <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+            Order Items
           </p>
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {order.items.slice(0, 3).map((item, idx) => (
-              <div key={idx} className="flex justify-between text-sm">
-                <span className="text-gray-700 truncate pr-4">
-                  {item.variant.productName} - {item.variant.name}
+              <div key={idx} className="flex justify-between gap-3 text-sm">
+                <span className="truncate text-foreground/85">
+                  {item.variant.productName} – {item.variant.name}
                 </span>
-                <span className="text-gray-900 font-medium whitespace-nowrap">
-                  x{item.quantity}
+                <span className="shrink-0 font-bold text-foreground tabular-nums">
+                  ×{item.quantity}
                 </span>
               </div>
             ))}
             {order.items.length > 3 && (
-              <p className="text-xs text-blue-600 font-medium pt-1">
-                +{order.items.length - 3} item lainnya
+              <p className="pt-1 text-xs font-semibold text-primary">
+                +{order.items.length - 3} more items
               </p>
             )}
           </div>
         </div>
       </div>
-    </div>
+    </article>
   );
 }
 
 function StatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
-    PENDING_PAYMENT: "bg-amber-50 text-amber-700 border-amber-200",
-    PAID: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    ACCEPTED: "bg-blue-50 text-blue-700 border-blue-200",
-    SHIPPED: "bg-indigo-50 text-indigo-700 border-indigo-200",
-    COMPLETED: "bg-slate-50 text-slate-700 border-slate-200",
-    CANCELLED: "bg-red-50 text-red-700 border-red-200",
+    PENDING_PAYMENT: "bg-amber-50 text-amber-800 border-amber-200",
+    PAID: "bg-accent text-accent-foreground border-primary/25",
+    ACCEPTED: "bg-accent text-accent-foreground border-primary/25",
+    SHIPPED: "bg-sky-50 text-sky-800 border-sky-200",
+    COMPLETED: "bg-primary/15 text-primary border-primary/25",
+    CANCELLED: "bg-brand-coral-soft text-brand-coral border-brand-coral/25",
   };
 
   return (
     <span
-      className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${
-        styles[status] || "bg-gray-100 text-gray-600 border-gray-200"
+      className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
+        styles[status] || "border-border bg-secondary text-secondary-foreground"
       }`}
     >
       {status.replace(/_/g, " ")}

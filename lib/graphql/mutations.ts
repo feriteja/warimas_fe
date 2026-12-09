@@ -42,6 +42,18 @@ export const ADD_PRODUCT_VARIANT = `
 }
 `;
 
+export const UPDATE_PRODUCT_VARIANTS = `
+  mutation UpdateVariants($input: [UpdateVariant]!) {
+    updateVariants(input: $input) {
+      id
+      productId
+      name
+      price
+      stock
+    }
+  }
+`;
+
 export const CREATE_SESSION_CHECKOUT = `
 mutation CreateCheckoutSession($input: CreateCheckoutSessionInput!){
   createCheckoutSession(input:$input){
@@ -70,4 +82,45 @@ mutation ConfirmCheckoutSession($input: ConfirmCheckoutSessionInput!){
     message
     order_external_id
    }
+}`;
+
+export const CREATE_POS_ORDER = `
+mutation CreatePosOrder($input: CreatePosOrderInput!) {
+  createPosOrder(input: $input) {
+    success
+    message
+    order {
+      id
+      externalId
+      invoiceNumber
+      status
+      pricing {
+        currency
+        subtotal
+        tax
+        discount
+        shippingFee
+        total
+      }
+      items {
+        id
+        quantity
+        quantityType
+        pricing {
+          price
+          subtotal
+        }
+        variant {
+          id
+          name
+          productName
+          imageUrl
+        }
+      }
+      timestamps {
+        createdAt
+        updatedAt
+      }
+    }
+  }
 }`;

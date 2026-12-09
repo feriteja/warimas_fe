@@ -2,7 +2,9 @@ import { SafeImage } from "@/components/SafeImage";
 import { formatIDR } from "@/lib/utils";
 import { getAddressList } from "@/services/address.service";
 import { getSessionData } from "@/services/order.service";
+import { Check, Lock, ShoppingBag } from "lucide-react";
 import { cookies } from "next/headers";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import AddressCard from "./AddressCard";
 import ConfirmButton from "./ConfirmButton";
@@ -11,8 +13,6 @@ import PaymentMethodCard from "./PaymentMethodCard";
 interface Props {
   params: Promise<{ checkoutId: string }>;
 }
-
-// ... imports
 
 export default async function CheckoutPage({ params }: Props) {
   const { checkoutId } = await params;
@@ -52,20 +52,55 @@ export default async function CheckoutPage({ params }: Props) {
     !sessionData.addressId || !sessionData.paymentMethod;
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] pb-32 pt-12">
-      <div className="mx-auto max-w-6xl px-4">
-        <div className="mb-10">
-          <h1 className="text-4xl font-black tracking-tight text-gray-900">
-            Konfirmasi Pesanan
-          </h1>
-          <p className="text-gray-500 font-medium">
-            Selesaikan pembayaran untuk memproses pesanan Anda.
-          </p>
+    <main className="min-h-screen bg-background pb-32 pt-6 sm:pt-8 lg:pb-16">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        {/* Checkout Stepper */}
+        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <Link
+              href="/cart"
+              className="text-xs font-semibold text-primary hover:underline"
+            >
+              ← Kembali ke Keranjang
+            </Link>
+            <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+              Konfirmasi Pesanan
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Periksa alamat pengiriman, metode pembayaran, dan daftar belanja
+              Anda.
+            </p>
+          </div>
+
+          <ol
+            aria-label="Langkah checkout"
+            className="flex items-center gap-2 text-xs font-semibold"
+          >
+            <li className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-accent-foreground">
+              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Keranjang</span>
+            </li>
+            <span className="text-muted-foreground" aria-hidden="true">
+              /
+            </span>
+            <li
+              aria-current="step"
+              className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-primary-foreground"
+            >
+              <span>2. Konfirmasi</span>
+            </li>
+            <span className="text-muted-foreground" aria-hidden="true">
+              /
+            </span>
+            <li className="inline-flex items-center rounded-full bg-secondary px-3 py-1 text-muted-foreground">
+              <span>3. Bayar</span>
+            </li>
+          </ol>
         </div>
 
-        <div className="grid gap-8 lg:grid-cols-3">
-          {/* Main Content */}
-          <div className="lg:col-span-2 space-y-6">
+        <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">
+          {/* Main Column */}
+          <div className="space-y-5 lg:col-span-8">
             <AddressCard
               status={sessionData.status}
               addressList={addressList}
@@ -81,34 +116,46 @@ export default async function CheckoutPage({ params }: Props) {
               status={sessionData.status}
             />
 
-            <section className="rounded-3xl bg-white p-8 shadow-sm border border-gray-100">
-              <h2 className="text-xl font-bold text-gray-900 mb-6">
-                Daftar Belanja
-              </h2>
-              <div className="divide-y divide-gray-100">
+            <section className="rounded-3xl border border-border/80 bg-card p-6 shadow-[0_1px_3px_rgba(20,33,26,0.04)]">
+              <div className="mb-5 flex items-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-accent text-primary">
+                  <ShoppingBag size={18} aria-hidden="true" />
+                </div>
+                <div>
+                  <h2 className="text-base font-bold text-foreground">
+                    Daftar Belanja
+                  </h2>
+                  <p className="text-xs text-muted-foreground">
+                    {sessionData.items.length} produk dalam pesanan ini
+                  </p>
+                </div>
+              </div>
+
+              <div className="divide-y divide-border/70">
                 {sessionData.items.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-center gap-6 py-6 first:pt-0 last:pb-0"
+                    className="flex items-center gap-4 py-4 first:pt-0 last:pb-0"
                   >
-                    <div className="h-20 w-20 flex-shrink-0 overflow-hidden rounded-2xl border border-gray-100">
+                    <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-border/70 bg-surface-subtle sm:h-18 sm:w-18">
                       <SafeImage
-                        src={item.imageUrl || "/placeholder.png"}
+                        src={item.imageUrl}
                         alt={item.variantName}
-                        width={80}
-                        height={80}
-                        className="h-full w-full object-cover"
+                        fill
+                        sizes="72px"
+                        className="object-cover"
                       />
                     </div>
-                    <div className="flex flex-1 flex-col">
-                      <h3 className="font-bold text-gray-900">
+                    <div className="min-w-0 flex-1">
+                      <h3 className="truncate text-sm font-bold text-foreground sm:text-base">
                         {item.variantName}
                       </h3>
-                      <p className="text-sm font-medium text-gray-400">
-                        {item.quantity} {item.quantityType}
+                      <p className="mt-0.5 text-xs font-medium text-muted-foreground tabular-nums">
+                        {item.quantity} {item.quantityType} ×{" "}
+                        {formatIDR(item.price)}
                       </p>
                     </div>
-                    <p className="font-bold text-gray-900">
+                    <p className="shrink-0 text-sm font-extrabold text-foreground tabular-nums sm:text-base">
                       {formatIDR(item.price * item.quantity)}
                     </p>
                   </div>
@@ -116,60 +163,56 @@ export default async function CheckoutPage({ params }: Props) {
               </div>
             </section>
           </div>
+
           {/* Sidebar Summary */}
-          <aside className="relative">
-            <div className="sticky top-8 lg:w-[380px]">
-              <section className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                {/* Header */}
-                <div className="px-6 py-5 border-b border-slate-50">
-                  <h2 className="text-lg font-semibold text-slate-900">
-                    Ringkasan Pesanan
+          <aside className="lg:col-span-4">
+            <div className="sticky top-24 space-y-4">
+              <section className="overflow-hidden rounded-3xl border border-border/80 bg-card shadow-[0_8px_30px_-14px_rgba(20,33,26,0.1)]">
+                <div className="border-b border-border/70 px-6 py-4">
+                  <h2 className="text-base font-bold text-foreground">
+                    Ringkasan Pembayaran
                   </h2>
                 </div>
 
-                {/* Breakdown */}
-                <div className="p-6 space-y-4">
+                <div className="space-y-3.5 p-6">
                   <div className="flex justify-between text-sm">
-                    <span className="text-slate-500">Subtotal</span>
-                    <span className="font-medium text-slate-700">
+                    <span className="text-muted-foreground">Subtotal</span>
+                    <span className="font-semibold text-foreground tabular-nums">
                       {formatIDR(subtotal)}
                     </span>
                   </div>
 
                   <div className="flex justify-between text-sm">
-                    <span className="text-slate-500">Pajak (11%)</span>
-                    <span className="font-medium text-slate-700">
+                    <span className="text-muted-foreground">PPN (11%)</span>
+                    <span className="font-semibold text-foreground tabular-nums">
                       {formatIDR(tax)}
                     </span>
                   </div>
 
-                  <div className="flex justify-between text-sm pb-2">
-                    <span className="text-slate-500">Ongkos Kirim</span>
-                    <span className="font-medium text-slate-700">
+                  <div className="flex justify-between pb-1 text-sm">
+                    <span className="text-muted-foreground">Ongkos Kirim</span>
+                    <span className="font-semibold text-foreground tabular-nums">
                       {formatIDR(sessionData.shippingFee)}
                     </span>
                   </div>
 
-                  {/* Divider */}
-                  <div className="h-px bg-dashed bg-slate-200 w-full border-t border-dashed" />
+                  <div className="border-t border-dashed border-border" />
 
-                  {/* Total */}
-                  <div className="flex justify-between items-center pt-2">
+                  <div className="flex items-baseline justify-between pt-1">
                     <div>
-                      <span className="block text-sm font-medium text-slate-900">
+                      <span className="block text-sm font-bold text-foreground">
                         Total Tagihan
                       </span>
-                      <span className="text-xs text-slate-400 font-normal">
+                      <span className="text-[11px] text-muted-foreground">
                         Sudah termasuk PPN
                       </span>
                     </div>
-                    <span className="text-xl font-bold text-blue-600 tracking-tight">
+                    <span className="text-xl font-extrabold tracking-tight text-primary tabular-nums">
                       {formatIDR(totalAmount)}
                     </span>
                   </div>
 
-                  {/* Action Button */}
-                  <div className="mt-6">
+                  <div className="pt-2">
                     {sessionData.status !== "EXPIRED" ? (
                       <>
                         <ConfirmButton
@@ -177,16 +220,16 @@ export default async function CheckoutPage({ params }: Props) {
                           disabled={isConfirmDisabled}
                         />
                         {isConfirmDisabled && (
-                          <p className="mt-2 text-xs text-center text-red-600 font-medium">
+                          <p className="mt-3 rounded-xl bg-brand-coral-soft px-3 py-2 text-center text-xs font-semibold text-brand-coral">
                             Pilih alamat pengiriman dan metode pembayaran untuk
                             melanjutkan.
                           </p>
                         )}
                       </>
                     ) : (
-                      <div className="w-full py-3 px-4 bg-red-50 border border-red-100 rounded-xl text-center">
-                        <span className="text-sm font-semibold text-red-600 uppercase tracking-wider">
-                          Sesi Berakhir
+                      <div className="w-full rounded-xl border border-brand-coral/25 bg-brand-coral-soft px-4 py-3 text-center">
+                        <span className="text-xs font-bold uppercase tracking-wider text-brand-coral">
+                          Sesi Checkout Berakhir
                         </span>
                       </div>
                     )}
@@ -194,27 +237,14 @@ export default async function CheckoutPage({ params }: Props) {
                 </div>
               </section>
 
-              {/* Optional: Security Badge */}
-              <p className="mt-4 text-center text-xs text-slate-400 flex items-center justify-center gap-1">
-                <svg
-                  className="w-3 h-3"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                  />
-                </svg>
-                Pembayaran Aman & Terenkripsi
+              <p className="flex items-center justify-center gap-1.5 text-xs font-medium text-muted-foreground">
+                <Lock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                <span>Pembayaran Aman & Terenkripsi</span>
               </p>
             </div>
           </aside>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

@@ -20,6 +20,7 @@ export default function ProductDetailClient({
 }: {
   product: ProductType;
 }) {
+  const router = useRouter();
   const variants = product.variants ?? [];
   const [selectedVariant, setSelectedVariant] = useState<VariantType | null>(
     variants[0] ?? null,
@@ -49,7 +50,6 @@ export default function ProductDetailClient({
       setLoading(false);
     }
   };
-  const router = useRouter();
 
   const handleCheckout = async () => {
     if (isCheckingOut.current) return;
@@ -99,26 +99,32 @@ export default function ProductDetailClient({
   const isOutOfStock = stock <= 0;
 
   return (
-    <div className="min-h-screen bg-white text-slate-900 pb-24 md:pb-12 font-sans selection:bg-emerald-100 selection:text-emerald-900">
-      <MobileHeader productName={product.name} />
+    <div className="min-h-screen bg-background pb-32 text-foreground lg:pb-12">
+      <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6 md:py-8 lg:px-8">
+        <MobileHeader productName={product.name} />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Breadcrumbs */}
-        <nav className="hidden md:flex items-center gap-2 text-sm text-slate-500 mb-8">
-          <Link href="/" className="hover:text-slate-900 transition-colors">
-            Home
+        {/* Desktop Breadcrumbs */}
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-6 hidden items-center gap-2 text-xs font-medium text-muted-foreground md:flex"
+        >
+          <Link href="/" className="transition-colors hover:text-primary">
+            Beranda
           </Link>
-          <span className="text-slate-300">/</span>
-          <span className="hover:text-slate-900 transition-colors cursor-pointer">
-            {product.categoryName}
-          </span>
-          <span className="text-slate-300">/</span>
-          <span className="text-slate-900 font-medium truncate max-w-xs">
+          <span aria-hidden="true">/</span>
+          <Link
+            href="/category"
+            className="transition-colors hover:text-primary"
+          >
+            {product.categoryName || "Kategori"}
+          </Link>
+          <span aria-hidden="true">/</span>
+          <span className="max-w-sm truncate font-semibold text-foreground">
             {product.name}
           </span>
         </nav>
 
-        <div className="lg:grid lg:grid-cols-12 lg:gap-10 items-start">
+        <div className="items-start lg:grid lg:grid-cols-12 lg:gap-8">
           <ProductGallery
             product={product}
             selectedVariant={selectedVariant}
@@ -130,8 +136,10 @@ export default function ProductDetailClient({
             product={product}
             selectedVariant={selectedVariant}
             setSelectedVariant={setSelectedVariant}
+            qty={qty}
             setQty={setQty}
             price={price}
+            stock={stock}
           />
 
           <ProductActions
@@ -154,6 +162,7 @@ export default function ProductDetailClient({
         handleCheckout={handleCheckout}
         loading={loading}
         isOutOfStock={isOutOfStock}
+        subtotal={price * qty}
       />
     </div>
   );

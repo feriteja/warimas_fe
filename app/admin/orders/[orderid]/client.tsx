@@ -1,18 +1,18 @@
 "use client";
 
 import { OrderStatus } from "@/types";
-import { Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 
 export const ADMIN_ORDER_STATUSES = [
-  { key: "ALL", label: "Semua" },
-  { key: OrderStatus.PENDING_PAYMENT, label: "Menunggu Bayar" },
-  { key: OrderStatus.PAID, label: "Dibayar" },
-  { key: OrderStatus.ACCEPTED, label: "Diproses" },
-  { key: OrderStatus.SHIPPED, label: "Dikirim" },
-  { key: OrderStatus.COMPLETED, label: "Selesai" },
-  { key: OrderStatus.CANCELLED, label: "Dibatalkan" },
+  { key: "ALL", label: "All" },
+  { key: OrderStatus.PENDING_PAYMENT, label: "Pending Payment" },
+  { key: OrderStatus.PAID, label: "Paid" },
+  { key: OrderStatus.ACCEPTED, label: "Processing" },
+  { key: OrderStatus.SHIPPED, label: "Shipped" },
+  { key: OrderStatus.COMPLETED, label: "Completed" },
+  { key: OrderStatus.CANCELLED, label: "Cancelled" },
 ];
 
 export function OrderFilters({
@@ -26,9 +26,8 @@ export function OrderFilters({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [search, setSearch] = useState(initialSearch);
-  const [isPending, startTransition] = useTransition();
+  const [, startTransition] = useTransition();
 
-  // Debounce search update
   useEffect(() => {
     const timer = setTimeout(() => {
       if (search !== initialSearch) {
@@ -36,6 +35,7 @@ export function OrderFilters({
       }
     }, 500);
     return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search, initialSearch]);
 
   const updateParam = (key: string, value: string) => {
@@ -46,7 +46,6 @@ export function OrderFilters({
       params.delete(key);
     }
 
-    // Reset page to 1 when filtering changes
     if (key === "search" || key === "status") {
       params.set("page", "1");
     }
@@ -57,34 +56,35 @@ export function OrderFilters({
   };
 
   return (
-    <div className="space-y-4 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
-      {/* Search Bar */}
+    <div className="space-y-4 rounded-3xl border border-border/80 bg-card p-4 shadow-[0_1px_3px_rgba(20,33,26,0.04)]">
       <div className="relative">
         <Search
-          className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-          size={18}
+          className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground"
+          size={17}
+          aria-hidden="true"
         />
         <input
-          type="text"
-          placeholder="Cari ID Pesanan, Nama Pembeli..."
-          className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-sm"
+          type="search"
+          placeholder="Search order ID, invoice number, or customer..."
+          className="input pl-10"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
       </div>
 
-      {/* Status Tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
+      <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
         {ADMIN_ORDER_STATUSES.map((status) => {
           const isActive = (initialStatus || "ALL") === status.key;
           return (
             <button
+              type="button"
               key={status.key}
+              aria-pressed={isActive}
               onClick={() => updateParam("status", status.key)}
-              className={`whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium transition-all border ${
+              className={`shrink-0 whitespace-nowrap rounded-full border px-4 py-1.5 text-xs font-bold transition-all ${
                 isActive
-                  ? "bg-gray-900 text-white border-gray-900 shadow-md"
-                  : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50 hover:border-gray-300"
+                  ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                  : "border-border bg-surface-subtle text-muted-foreground hover:border-primary/35 hover:bg-accent hover:text-accent-foreground"
               }`}
             >
               {status.label}
@@ -116,23 +116,27 @@ export function OrderPagination({
   if (totalPages <= 1) return null;
 
   return (
-    <div className="flex items-center justify-center gap-2 mt-8">
+    <div className="mt-6 flex items-center justify-center gap-2">
       <button
+        type="button"
         onClick={() => setPage(page - 1)}
         disabled={page <= 1}
-        className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        className="inline-flex items-center gap-1 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-bold text-foreground transition-colors hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-45"
       >
-        Sebelumnya
+        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+        <span>Prev</span>
       </button>
-      <span className="text-sm font-medium text-gray-600 px-2">
-        Halaman {page} dari {totalPages}
+      <span className="px-3 text-xs font-semibold text-muted-foreground tabular-nums">
+        Page {page} of {totalPages}
       </span>
       <button
+        type="button"
         onClick={() => setPage(page + 1)}
         disabled={page >= totalPages}
-        className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        className="inline-flex items-center gap-1 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-45"
       >
-        Berikutnya
+        <span>Next</span>
+        <ChevronRight className="h-4 w-4" aria-hidden="true" />
       </button>
     </div>
   );

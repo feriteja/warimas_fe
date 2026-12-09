@@ -30,6 +30,15 @@ export default function SavePackageModal({
     }
   }, [isOpen, defaultName]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !isLoading) onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, isLoading, onClose]);
+
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -49,7 +58,7 @@ export default function SavePackageModal({
       } else {
         setError(result.error || "Gagal menyimpan paket");
       }
-    } catch (err) {
+    } catch {
       setError("Terjadi kesalahan sistem");
     } finally {
       setIsLoading(false);
@@ -57,30 +66,43 @@ export default function SavePackageModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white rounded-xl shadow-xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-          <h3 className="font-semibold text-gray-900">Simpan Paket</h3>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="save-package-title"
+      onClick={() => !isLoading && onClose()}
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-foreground/45 p-4 backdrop-blur-xs animate-in fade-in duration-150"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md overflow-hidden rounded-3xl border border-border bg-card shadow-2xl animate-in zoom-in-95 duration-150"
+      >
+        <div className="flex items-center justify-between border-b border-border/70 px-6 py-4">
+          <h3 id="save-package-title" className="text-base font-bold text-foreground">
+            Simpan Paket Belanja
+          </h3>
           <button
+            type="button"
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
+            aria-label="Tutup"
+            className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
             disabled={isLoading}
           >
-            <X className="w-5 h-5" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
         <div className="p-6">
           {success ? (
-            <div className="flex flex-col items-center justify-center py-6 text-center space-y-3">
-              <div className="w-12 h-12 bg-green-100 text-green-600 rounded-full flex items-center justify-center">
-                <CheckCircle2 className="w-6 h-6" />
+            <div className="flex flex-col items-center justify-center space-y-3 py-6 text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent text-primary">
+                <CheckCircle2 className="h-6 w-6" />
               </div>
-              <p className="text-lg font-medium text-gray-900">
+              <p className="text-lg font-bold text-foreground">
                 Berhasil Disimpan!
               </p>
-              <p className="text-sm text-gray-500">
-                Paket Anda telah berhasil dibuat.
+              <p className="text-sm text-muted-foreground">
+                Paket belanja rutinmu telah berhasil dibuat.
               </p>
             </div>
           ) : (
@@ -88,7 +110,7 @@ export default function SavePackageModal({
               <div>
                 <label
                   htmlFor="packageName"
-                  className="block text-sm font-medium text-gray-700 mb-1"
+                  className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted-foreground"
                 >
                   Nama Paket
                 </label>
@@ -97,25 +119,25 @@ export default function SavePackageModal({
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
-                  placeholder="Contoh: Paket Bulanan"
+                  className="input"
+                  placeholder="Contoh: Paket Belanja Bulanan"
                   autoFocus
                   disabled={isLoading}
                 />
               </div>
 
               {error && (
-                <div className="flex items-center gap-2 text-sm text-red-600 bg-red-50 p-3 rounded-lg">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
+                <div className="flex items-center gap-2 rounded-xl bg-brand-coral-soft p-3 text-xs font-semibold text-brand-coral">
+                  <AlertCircle className="h-4 w-4 shrink-0" />
                   <span>{error}</span>
                 </div>
               )}
 
-              <div className="flex gap-3 pt-2">
+              <div className="flex gap-2.5 pt-2">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="flex-1 px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 font-medium transition-colors"
+                  className="flex-1 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
                   disabled={isLoading}
                 >
                   Batal
@@ -123,12 +145,12 @@ export default function SavePackageModal({
                 <button
                   type="submit"
                   disabled={isLoading || !name.trim()}
-                  className="flex-1 px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 font-medium transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isLoading ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      Menyimpan...
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>Menyimpan...</span>
                     </>
                   ) : (
                     "Simpan"

@@ -1,8 +1,10 @@
 "use client";
+
 import { confirmCheckoutSession } from "@/services/order.service";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Lock } from "lucide-react";
+import { Loader2, Lock } from "lucide-react";
+import { toast } from "sonner";
 
 export default function ConfirmButton({
   externalId,
@@ -20,24 +22,29 @@ export default function ConfirmButton({
       const res = await confirmCheckoutSession({ externalId });
       router.replace(`/checkout/payment/${res.order_external_id}`);
     } catch (e) {
+      console.error(e);
+      toast.error("Gagal memproses pesanan. Silakan coba lagi.");
       setIsPending(false);
     }
   };
 
   return (
-    <div className="fixed bottom-0 left-0 w-full border-t bg-white/80 p-4 backdrop-blur-md lg:relative lg:border-none lg:bg-transparent lg:p-0">
+    <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-card/95 p-4 backdrop-blur-md shadow-[0_-6px_24px_rgba(20,33,26,0.08)] lg:relative lg:border-none lg:bg-transparent lg:p-0 lg:shadow-none">
       <button
+        type="button"
         onClick={handleConfirm}
         disabled={isPending || disabled}
-        className="flex w-full items-center justify-center gap-2 rounded-2xl bg-green-600 py-4 text-white shadow-xl transition-all hover:bg-gray-800 active:scale-[0.98] disabled:opacity-50"
+        className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-sm font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45"
       >
-        <Lock size={18} />
-        <span className="font-bold">
-          {isPending ? "Memproses..." : "Bayar Sekarang"}
-        </span>
+        {isPending ? (
+          <Loader2 size={17} className="animate-spin" aria-hidden="true" />
+        ) : (
+          <Lock size={16} aria-hidden="true" />
+        )}
+        <span>{isPending ? "Memproses Pesanan..." : "Bayar Sekarang"}</span>
       </button>
-      <p className="mt-2 text-center text-[10px] text-gray-400 uppercase tracking-widest lg:hidden">
-        Secure Checkout Powered by IaD
+      <p className="mt-2 text-center text-[10px] font-semibold uppercase tracking-widest text-muted-foreground lg:hidden">
+        Pembayaran Aman & Terenkripsi
       </p>
     </div>
   );

@@ -8,7 +8,9 @@ interface SectionProps {
 export default function Section({ title, children }: SectionProps) {
   return (
     <section className="space-y-4">
-      <h2 className="text-lg font-semibold">{title}</h2>
+      <h2 className="text-base font-bold tracking-tight text-foreground">
+        {title}
+      </h2>
       {children}
     </section>
   );

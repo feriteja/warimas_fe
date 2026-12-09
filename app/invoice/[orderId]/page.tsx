@@ -1,16 +1,19 @@
 import { getOrderDetail } from "@/services/order.service";
 import { cookies } from "next/headers";
+import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatIDR } from "@/lib/utils";
+import { ArrowLeft } from "lucide-react";
 import InvoiceActions from "./InvoiceActions";
 
 interface PageProps {
-  params: { orderId: string };
+  params: Promise<{ orderId: string }>;
 }
 
 export default async function InvoicePage({ params }: PageProps) {
   const cookieStore = await cookies();
-  const orderId = params.orderId;
+  const { orderId } = await params;
 
   const order = await getOrderDetail({
     externalId: orderId,
@@ -21,267 +24,293 @@ export default async function InvoicePage({ params }: PageProps) {
     notFound();
   }
 
-  console.log({ order });
-
   const { shipping, pricing, items, timestamps } = order;
+  const isPaid = order.status === "PAID" || order.status === "COMPLETED";
 
   return (
-    <div className="min-h-screen bg-slate-50 py-6 px-4 sm:px-6 lg:px-8 font-sans text-slate-900 print:bg-white print:p-0">
-      <div className="max-w-3xl mx-auto bg-white shadow-lg rounded-xl overflow-hidden print:shadow-none print:max-w-none print:rounded-none border border-slate-200">
-        {/* Header / Actions (hidden in print) */}
-        <div className="bg-slate-900 px-6 py-4 flex flex-col sm:flex-row justify-between items-center gap-4 print:hidden">
-          <div className="text-slate-100 text-sm font-medium">
-            Detail Faktur Pesanan #{order.externalId}
-          </div>
-          <InvoiceActions />
+    <main className="min-h-screen bg-background px-4 py-6 text-foreground sm:px-6 sm:py-10 lg:px-8 print:bg-white print:p-0">
+      <div className="mx-auto max-w-3xl">
+        {/* Back link (hidden in print) */}
+        <div className="mb-4 print:hidden">
+          <Link
+            href={`/orders/${order.externalId}`}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Kembali ke Detail Pesanan</span>
+          </Link>
         </div>
 
-        {/* Invoice Content */}
-        <div className="p-6 sm:p-10 print:p-8">
-          {/* Top Section: Logo & Invoice Info */}
-          <div className="flex flex-col sm:flex-row justify-between items-start mb-10 gap-8 border-b border-slate-100 pb-8">
-            <div>
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 bg-emerald-600 rounded-lg flex items-center justify-center text-white font-bold text-xl shadow-sm">
-                  W
-                </div>
-                <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-                  Warimas
-                </h1>
-              </div>
-              <p className="text-slate-500 font-medium text-sm">
-                Premium Quality Goods
-              </p>
+        <div className="overflow-hidden rounded-3xl border border-border/80 bg-card shadow-lg print:max-w-none print:rounded-none print:border-0 print:shadow-none">
+          {/* Top Action Bar (hidden in print) */}
+          <div className="flex flex-col items-center justify-between gap-3 bg-primary px-6 py-4 text-primary-foreground sm:flex-row print:hidden">
+            <div className="text-xs font-semibold sm:text-sm">
+              Faktur Pesanan{" "}
+              <span className="font-mono font-bold">#{order.externalId}</span>
             </div>
-            <div className="text-left sm:text-right w-full sm:w-auto">
-              <h2 className="text-3xl font-bold text-slate-200 uppercase tracking-widest mb-4">
-                Faktur
-              </h2>
-              <div className="space-y-1.5">
-                <div className="flex justify-between sm:justify-end gap-8">
-                  <span className="text-slate-500 text-sm font-medium uppercase tracking-wider">
-                    No. Faktur
-                  </span>
-                  <span className="text-slate-900 font-bold font-mono">
-                    {order.invoiceNumber || "-"}
-                  </span>
-                </div>
-                <div className="flex justify-between sm:justify-end gap-8">
-                  <span className="text-slate-500 text-sm font-medium uppercase tracking-wider">
-                    Tanggal
-                  </span>
-                  <span className="text-slate-900 font-medium">
-                    {new Date(timestamps.createdAt).toLocaleDateString(
-                      "id-ID",
-                      {
-                        year: "numeric",
-                        month: "long",
-                        day: "numeric",
-                      },
-                    )}
-                  </span>
-                </div>
-                <div className="flex justify-between sm:justify-end gap-8">
-                  <span className="text-slate-500 text-sm font-medium uppercase tracking-wider">
-                    Status
-                  </span>
-                  <span
-                    className={`font-bold px-2.5 py-0.5 rounded-full text-xs ${
-                      order.status === "PAID" || order.status === "COMPLETED"
-                        ? "bg-emerald-100 text-emerald-700"
-                        : "bg-slate-100 text-slate-700"
-                    }`}
-                  >
-                    {order.status}
-                  </span>
-                </div>
-              </div>
-            </div>
+            <InvoiceActions />
           </div>
 
-          {/* Addresses */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
-            <div className="bg-slate-50 p-5 rounded-lg border border-slate-100">
-              <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">
-                Tagihan Kepada
-              </h3>
-              <div className="text-slate-900 font-bold text-base mb-1">
-                {shipping.address.receiverName}
-              </div>
-              <div className="text-slate-600 text-sm leading-relaxed space-y-0.5">
-                <p>{shipping.address.addressLine1}</p>
-                {shipping.address.addressLine2 && (
-                  <p>{shipping.address.addressLine2}</p>
-                )}
-                <p>
-                  {shipping.address.city}, {shipping.address.province}{" "}
-                  {shipping.address.postalCode}
-                </p>
-                <p className="pt-2 flex items-center gap-2 text-slate-500">
-                  <span className="text-xs uppercase font-semibold">Telp:</span>
-                  {shipping.address.phone}
-                </p>
-              </div>
-            </div>
-            <div className="bg-slate-50 p-5 rounded-lg border border-slate-100 md:text-right">
-              <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">
-                Dari
-              </h3>
-              <div className="text-slate-900 font-bold text-base mb-1">
-                Warimas Store
-              </div>
-              <div className="text-slate-600 text-sm leading-relaxed space-y-0.5">
-                <p>Jl. Raya Utama No. 123</p>
-                <p>Jakarta Selatan, DKI Jakarta 12345</p>
-                <p>Indonesia</p>
-                <p className="pt-2 text-emerald-600 font-medium">
-                  support@warimas.com
+          {/* Invoice Content */}
+          <div className="p-6 sm:p-10 print:p-8">
+            {/* Top Section: Brand Logo & Invoice Info */}
+            <div className="mb-8 flex flex-col items-start justify-between gap-6 border-b border-border/80 pb-8 sm:flex-row">
+              <div>
+                <div className="mb-2 flex items-center gap-2.5">
+                  <div className="relative h-10 w-10 shrink-0">
+                    <Image
+                      src="/logo/logonobgnoword.png"
+                      alt="Warimas"
+                      fill
+                      sizes="40px"
+                      className="object-contain"
+                    />
+                  </div>
+                  <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
+                    wari<span className="text-primary">mas</span>
+                  </h1>
+                </div>
+                <p className="text-xs font-semibold text-muted-foreground">
+                  Warungnya Orang Rumah
                 </p>
               </div>
-            </div>
-          </div>
 
-          {/* Items Table - Desktop */}
-          <div className="hidden sm:block mb-10 overflow-hidden rounded-lg border border-slate-200">
-            <table className="w-full text-left">
-              <thead className="bg-slate-50">
-                <tr>
-                  <th className="py-3 px-5 text-xs font-bold text-slate-500 uppercase tracking-wider">
-                    Deskripsi Barang
-                  </th>
-                  <th className="py-3 px-5 text-xs font-bold text-slate-500 uppercase tracking-wider text-right">
-                    Jml
-                  </th>
-                  <th className="py-3 px-5 text-xs font-bold text-slate-500 uppercase tracking-wider text-right">
-                    Harga
-                  </th>
-                  <th className="py-3 px-5 text-xs font-bold text-slate-500 uppercase tracking-wider text-right">
-                    Total
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 bg-white">
-                {items.map((item) => (
-                  <tr key={item.id}>
-                    <td className="py-4 px-5">
-                      <div className="font-bold text-slate-900">
+              <div className="w-full text-left sm:w-auto sm:text-right">
+                <h2 className="mb-3 text-2xl font-extrabold uppercase tracking-widest text-muted-foreground/40">
+                  Faktur
+                </h2>
+                <div className="space-y-1.5 text-sm">
+                  <div className="flex justify-between gap-6 sm:justify-end">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      No. Faktur
+                    </span>
+                    <span className="font-mono font-bold text-foreground">
+                      {order.invoiceNumber || "-"}
+                    </span>
+                  </div>
+                  <div className="flex justify-between gap-6 sm:justify-end">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      Tanggal
+                    </span>
+                    <span className="font-medium text-foreground">
+                      {new Date(timestamps.createdAt).toLocaleDateString(
+                        "id-ID",
+                        {
+                          year: "numeric",
+                          month: "long",
+                          day: "numeric",
+                        },
+                      )}
+                    </span>
+                  </div>
+                  <div className="flex justify-between gap-6 sm:justify-end">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      Status
+                    </span>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                        isPaid
+                          ? "bg-accent text-accent-foreground"
+                          : "bg-secondary text-secondary-foreground"
+                      }`}
+                    >
+                      {order.status}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Addresses */}
+            <div className="mb-8 grid grid-cols-1 gap-5 md:grid-cols-2">
+              <div className="rounded-2xl border border-border/70 bg-surface-subtle/70 p-5">
+                <h3 className="mb-2.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Tagihan Kepada
+                </h3>
+                <div className="mb-1 text-base font-bold text-foreground">
+                  {shipping.address.receiverName}
+                </div>
+                <div className="space-y-0.5 text-sm leading-relaxed text-muted-foreground">
+                  <p>{shipping.address.addressLine1}</p>
+                  {shipping.address.addressLine2 && (
+                    <p>{shipping.address.addressLine2}</p>
+                  )}
+                  <p>
+                    {shipping.address.city}, {shipping.address.province}{" "}
+                    {shipping.address.postalCode}
+                  </p>
+                  <p className="flex items-center gap-2 pt-2 font-mono text-xs text-foreground">
+                    <span className="font-sans text-[11px] font-bold uppercase text-muted-foreground">
+                      Telp:
+                    </span>
+                    {shipping.address.phone}
+                  </p>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-border/70 bg-surface-subtle/70 p-5 md:text-right">
+                <h3 className="mb-2.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Dari
+                </h3>
+                <div className="mb-1 text-base font-bold text-foreground">
+                  Warimas Store
+                </div>
+                <div className="space-y-0.5 text-sm leading-relaxed text-muted-foreground">
+                  <p>Jl. Raya Utama No. 123</p>
+                  <p>Jakarta Selatan, DKI Jakarta 12345</p>
+                  <p>Indonesia</p>
+                  <p className="pt-2 font-semibold text-primary">
+                    support@warimas.com
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Items Table — Desktop & Print */}
+            <div className="mb-8 hidden overflow-hidden rounded-2xl border border-border/80 sm:block print:block">
+              <table className="w-full text-left">
+                <thead className="bg-surface-subtle">
+                  <tr>
+                    <th className="px-5 py-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                      Deskripsi Barang
+                    </th>
+                    <th className="px-5 py-3 text-right text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                      Jml
+                    </th>
+                    <th className="px-5 py-3 text-right text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                      Harga
+                    </th>
+                    <th className="px-5 py-3 text-right text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                      Total
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/70 bg-card">
+                  {items.map((item) => (
+                    <tr key={item.id}>
+                      <td className="px-5 py-4">
+                        <div className="font-bold text-foreground">
+                          {item.variant.productName}
+                        </div>
+                        <div className="mt-0.5 text-xs text-muted-foreground">
+                          {item.variant.name}
+                        </div>
+                      </td>
+                      <td className="px-5 py-4 text-right font-semibold text-foreground tabular-nums">
+                        {item.quantity}
+                      </td>
+                      <td className="px-5 py-4 text-right text-sm text-muted-foreground tabular-nums">
+                        {formatIDR(item.pricing.price)}
+                      </td>
+                      <td className="px-5 py-4 text-right font-bold text-foreground tabular-nums">
+                        {formatIDR(item.pricing.subtotal)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Items List — Mobile Only (hidden in print) */}
+            <div className="mb-8 space-y-3 sm:hidden print:hidden">
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                Rincian Barang
+              </h3>
+              {items.map((item) => (
+                <div
+                  key={item.id}
+                  className="rounded-2xl border border-border/80 bg-card p-4 shadow-2xs"
+                >
+                  <div className="mb-2 flex items-start justify-between gap-2">
+                    <div>
+                      <div className="text-sm font-bold text-foreground">
                         {item.variant.productName}
                       </div>
-                      <div className="text-sm text-slate-500 mt-0.5">
+                      <div className="text-xs text-muted-foreground">
                         {item.variant.name}
                       </div>
-                    </td>
-                    <td className="py-4 px-5 text-right text-slate-700 font-medium">
-                      {item.quantity}
-                    </td>
-                    <td className="py-4 px-5 text-right text-slate-700">
+                    </div>
+                    <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-bold text-foreground tabular-nums">
+                      ×{item.quantity}
+                    </span>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between border-t border-border/70 pt-2 text-xs">
+                    <span className="text-muted-foreground">Harga Satuan</span>
+                    <span className="font-medium text-foreground tabular-nums">
                       {formatIDR(item.pricing.price)}
-                    </td>
-                    <td className="py-4 px-5 text-right font-bold text-slate-900">
+                    </span>
+                  </div>
+                  <div className="mt-1 flex items-center justify-between text-sm">
+                    <span className="font-semibold text-muted-foreground">
+                      Total
+                    </span>
+                    <span className="font-bold text-primary tabular-nums">
                       {formatIDR(item.pricing.subtotal)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Items List - Mobile */}
-          <div className="sm:hidden space-y-4 mb-10">
-            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
-              Rincian Barang
-            </h3>
-            {items.map((item) => (
-              <div
-                key={item.id}
-                className="bg-white border border-slate-200 rounded-lg p-4 shadow-sm"
-              >
-                <div className="flex justify-between items-start mb-2">
-                  <div>
-                    <div className="font-bold text-slate-900 text-sm">
-                      {item.variant.productName}
-                    </div>
-                    <div className="text-xs text-slate-500">
-                      {item.variant.name}
-                    </div>
-                  </div>
-                  <div className="text-xs font-bold bg-slate-100 px-2 py-1 rounded text-slate-600">
-                    x{item.quantity}
+                    </span>
                   </div>
                 </div>
-                <div className="flex justify-between items-center text-sm pt-2 border-t border-slate-50 mt-2">
-                  <span className="text-slate-500">Harga Satuan</span>
-                  <span className="text-slate-700">
-                    {formatIDR(item.pricing.price)}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center text-sm pt-1">
-                  <span className="text-slate-500 font-medium">Total</span>
-                  <span className="text-slate-900 font-bold">
-                    {formatIDR(item.pricing.subtotal)}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
 
-          {/* Summary */}
-          <div className="flex flex-col sm:flex-row justify-end mb-10">
-            <div className="w-full sm:w-1/2 lg:w-5/12 space-y-3">
-              <div className="flex justify-between text-slate-600 text-sm">
-                <span>Subtotal</span>
-                <span className="font-medium text-slate-900">
-                  {formatIDR(pricing.subtotal)}
-                </span>
-              </div>
-              <div className="flex justify-between text-slate-600 text-sm">
-                <span>Biaya Pengiriman</span>
-                <span className="font-medium text-slate-900">
-                  {formatIDR(pricing.shippingFee)}
-                </span>
-              </div>
-              <div className="flex justify-between text-slate-600 text-sm">
-                <span>Pajak (11%)</span>
-                <span className="font-medium text-slate-900">
-                  {formatIDR(pricing.tax)}
-                </span>
-              </div>
-              {pricing.discount > 0 && (
-                <div className="flex justify-between text-emerald-600 text-sm">
-                  <span>Diskon</span>
-                  <span className="font-medium">
-                    -{formatIDR(pricing.discount)}
+            {/* Summary */}
+            <div className="mb-10 flex flex-col justify-end sm:flex-row">
+              <div className="w-full space-y-2.5 rounded-2xl border border-border/70 bg-surface-subtle/60 p-5 sm:w-1/2 lg:w-5/12">
+                <div className="flex justify-between text-sm text-muted-foreground">
+                  <span>Subtotal</span>
+                  <span className="font-semibold text-foreground tabular-nums">
+                    {formatIDR(pricing.subtotal)}
                   </span>
                 </div>
-              )}
-              <div className="border-t-2 border-slate-100 pt-4 flex justify-between items-center">
-                <span className="text-lg font-bold text-slate-900">Total</span>
-                <span className="text-2xl font-bold text-emerald-600">
-                  {formatIDR(pricing.total)}
-                </span>
+                <div className="flex justify-between text-sm text-muted-foreground">
+                  <span>Biaya Pengiriman</span>
+                  <span className="font-semibold text-foreground tabular-nums">
+                    {formatIDR(pricing.shippingFee)}
+                  </span>
+                </div>
+                <div className="flex justify-between text-sm text-muted-foreground">
+                  <span>PPN (11%)</span>
+                  <span className="font-semibold text-foreground tabular-nums">
+                    {formatIDR(pricing.tax)}
+                  </span>
+                </div>
+                {pricing.discount > 0 && (
+                  <div className="flex justify-between text-sm font-semibold text-primary">
+                    <span>Diskon</span>
+                    <span className="tabular-nums">
+                      -{formatIDR(pricing.discount)}
+                    </span>
+                  </div>
+                )}
+                <div className="flex items-baseline justify-between border-t border-dashed border-border pt-3">
+                  <span className="text-base font-bold text-foreground">
+                    Total
+                  </span>
+                  <span className="text-2xl font-extrabold tracking-tight text-primary tabular-nums">
+                    {formatIDR(pricing.total)}
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Footer */}
-          <div className="border-t border-slate-100 pt-8 text-center">
-            <h4 className="text-slate-900 font-bold mb-2">
-              Terima kasih atas kepercayaan Anda!
-            </h4>
-            <p className="text-slate-500 text-sm max-w-md mx-auto">
-              Jika Anda memiliki pertanyaan tentang faktur ini, silakan hubungi
-              kami di{" "}
-              <span className="text-emerald-600 font-medium">
-                support@warimas.com
-              </span>
-            </p>
-            <p className="text-slate-400 text-xs mt-8">
-              &copy; {new Date().getFullYear()} Warimas. Hak cipta dilindungi
-              undang-undang.
-            </p>
+            {/* Footer */}
+            <div className="border-t border-border/80 pt-7 text-center">
+              <h4 className="mb-1 text-sm font-bold text-foreground">
+                Terima kasih telah berbelanja di Warimas!
+              </h4>
+              <p className="mx-auto max-w-md text-xs leading-relaxed text-muted-foreground">
+                Jika Anda memiliki pertanyaan tentang faktur ini, hubungi kami
+                di{" "}
+                <span className="font-semibold text-primary">
+                  support@warimas.com
+                </span>
+              </p>
+              <p className="mt-6 text-[11px] text-muted-foreground">
+                © {new Date().getFullYear()} Warimas. Hak cipta dilindungi.
+              </p>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

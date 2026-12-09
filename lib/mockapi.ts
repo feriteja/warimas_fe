@@ -1,5 +1,18 @@
 // lib/api.ts
-import { Order, OrderListResponse } from "@/types";
+import { Order, OrderListResponse, OrderStatus } from "@/types";
+
+const mockUser = {
+  id: 41,
+  userId: 41,
+  fullName: "Budi Santoso",
+  bio: "",
+  avatarUrl: "",
+  phone: "081333999221",
+  email: "budi@example.com",
+  dateOfBirth: "1995-01-01",
+  createdAt: "2026-01-01T00:00:00+07:00",
+  updatedAt: "2026-01-01T00:00:00+07:00",
+};
 
 export async function getOrders(page: number = 1): Promise<OrderListResponse> {
   // SIMULATE API CALL
@@ -18,6 +31,7 @@ export async function getOrders(page: number = 1): Promise<OrderListResponse> {
           page: page,
           limit: 1,
           hasNextPage: page < 39,
+          hasPreviousPage: page > 1,
         },
         items: [
           // Using your sample data structure
@@ -25,7 +39,8 @@ export async function getOrders(page: number = 1): Promise<OrderListResponse> {
             id: 43,
             externalId: "pay_2f0aadefb936",
             invoiceNumber: null,
-            user: { id: 41 },
+            status: OrderStatus.PENDING_PAYMENT,
+            user: mockUser,
             pricing: {
               currency: "IDR",
               subtotal: 17828,
@@ -49,7 +64,18 @@ export async function getOrders(page: number = 1): Promise<OrderListResponse> {
               },
             ],
             shipping: {
-              address: { id: "18ad", receiverName: "USER", name: "Rumah 3" },
+              address: {
+                id: "18ad",
+                receiverName: "USER",
+                name: "Rumah 3",
+                phone: "081333999221",
+                addressLine1: "Jl. Citere 1 No 4",
+                city: "Bandung",
+                province: "Jawa Barat",
+                postalCode: "40378",
+                country: "ID",
+                isDefault: true,
+              },
             },
             timestamps: {
               createdAt: "2026-01-14T06:56:32.454404+07:00",
@@ -62,8 +88,6 @@ export async function getOrders(page: number = 1): Promise<OrderListResponse> {
   };
 }
 
-// lib/api.ts
-
 // Simulate a database fetch with a delay
 export async function getOrderById(orderId: string): Promise<Order | null> {
   // TOGGLE THIS TO TEST ERROR HANDLING
@@ -75,7 +99,7 @@ export async function getOrderById(orderId: string): Promise<Order | null> {
     id: 41,
     externalId: "pay_48c49930651d",
     invoiceNumber: null,
-    status: "PENDING_PAYMENT",
+    status: OrderStatus.PENDING_PAYMENT,
     items: [
       {
         id: 54,
@@ -90,7 +114,7 @@ export async function getOrderById(orderId: string): Promise<Order | null> {
         pricing: { price: 3173, subtotal: 6346 },
       },
     ],
-    user: { id: 41 },
+    user: mockUser,
     pricing: {
       currency: "IDR",
       subtotal: 6346,
@@ -111,7 +135,12 @@ export async function getOrderById(orderId: string): Promise<Order | null> {
         province: "Jawa Barat",
         country: "ID",
         postalCode: "40378",
+        isDefault: true,
       },
+    },
+    timestamps: {
+      createdAt: "2026-01-14T06:56:32.454404+07:00",
+      updatedAt: "2026-01-14T06:56:32.454404+07:00",
     },
   };
 

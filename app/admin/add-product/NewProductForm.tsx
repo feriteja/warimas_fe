@@ -13,6 +13,7 @@ import {
   getCategory,
   getSubCategory,
 } from "@/services/category.service";
+import { Plus } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useNewProductForm } from "./useNewProductForm";
@@ -32,7 +33,6 @@ export function NewProductForm() {
   } = useNewProductForm();
 
   const [preview, setPreview] = useState<string | null>(null);
-
   const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<CategoryItem | null>(
     null,
@@ -44,7 +44,7 @@ export function NewProductForm() {
       const res = await getCategory({ name });
       setCategories(res.items);
     } catch {
-      showErrorToast("Gagal", "Gagal mengambil kategori");
+      showErrorToast("Failed", "Could not fetch categories");
     }
   }, []);
 
@@ -59,7 +59,7 @@ export function NewProductForm() {
         });
         setSubCategories(res.items);
       } catch {
-        showErrorToast("Gagal", "Gagal mengambil sub kategori");
+        showErrorToast("Failed", "Could not fetch subcategories");
       }
     },
     [],
@@ -68,8 +68,8 @@ export function NewProductForm() {
   const onAddCategory = useCallback(
     async (name: string) => {
       const toastLoading = showLoadingToast(
-        `Kategori: ${capitalizeFirstLetter(name)}`,
-        "Sedang membuat kategori",
+        `Category: ${capitalizeFirstLetter(name)}`,
+        "Creating category...",
       );
 
       try {
@@ -77,10 +77,10 @@ export function NewProductForm() {
         await fetchCategories();
 
         toast.dismiss(toastLoading);
-        showSuccessToast("Berhasil", "Kategori berhasil dibuat");
+        showSuccessToast("Success", "Category created");
       } catch {
         toast.dismiss(toastLoading);
-        showErrorToast("Gagal", "Sepertinya ada gangguan");
+        showErrorToast("Error", "Could not create category");
       }
     },
     [fetchCategories],
@@ -89,8 +89,8 @@ export function NewProductForm() {
   const onAddSubCategory = useCallback(
     async (categoryId: string, name: string) => {
       const toastLoading = showLoadingToast(
-        `Sub Kategori: ${capitalizeFirstLetter(name)}`,
-        "Sedang membuat sub kategori",
+        `Subcategory: ${capitalizeFirstLetter(name)}`,
+        "Creating subcategory...",
       );
 
       try {
@@ -98,10 +98,10 @@ export function NewProductForm() {
         await fetchSubCategories(categoryId);
 
         toast.dismiss(toastLoading);
-        showSuccessToast("Berhasil", "Sub kategori berhasil dibuat");
+        showSuccessToast("Success", "Subcategory created");
       } catch {
         toast.dismiss(toastLoading);
-        showErrorToast("Gagal", "Sepertinya ada gangguan");
+        showErrorToast("Error", "Could not create subcategory");
       }
     },
     [fetchSubCategories],
@@ -118,7 +118,6 @@ export function NewProductForm() {
     }
   };
 
-  // Fetch categories (mock or from server)
   useEffect(() => {
     fetchCategories();
   }, [fetchCategories]);
@@ -132,26 +131,38 @@ export function NewProductForm() {
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="space-y-8 bg-white p-8 shadow-xl rounded-2xl border border-gray-100"
+      className="space-y-8 rounded-3xl border border-border/80 bg-card p-6 shadow-[0_1px_3px_rgba(20,33,26,0.04)] sm:p-8"
     >
-      {/* Product Details */}
-      <div className="space-y-4">
+      {/* Section 1: Basic Info */}
+      <div className="space-y-5">
+        <div className="border-b border-border/70 pb-3">
+          <h2 className="text-base font-bold text-foreground">
+            Product Information
+          </h2>
+          <p className="text-xs text-muted-foreground">
+            Core details shown on the Warimas storefront
+          </p>
+        </div>
+
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Nama Produk
+          <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            Product Name
           </label>
           <input
             {...register("name")}
-            className="w-full rounded-lg border border-gray-300 px-4 py-2 text-gray-800 focus:ring-2 focus:ring-blue-500 outline-none"
-            placeholder="Beras, Minyak"
+            className="input"
+            placeholder="e.g. Beras Pandan Wangi, Minyak Goreng"
           />
           {errors.name && (
-            <p className="text-red-500 text-sm mt-1">{errors.name.message}</p>
+            <p className="mt-1 text-xs font-medium text-brand-coral">
+              {errors.name.message}
+            </p>
           )}
         </div>
+
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Gambar Produk
+          <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            Product Image
           </label>
           <input
             type="file"
@@ -162,7 +173,7 @@ export function NewProductForm() {
                 if (!file) return;
 
                 if (file.size > 5 * 1024 * 1024) {
-                  showErrorToast("Error", "Ukuran gambar max 5MB");
+                  showErrorToast("Error", "Max image size is 5MB");
                   return;
                 }
 
@@ -173,93 +184,111 @@ export function NewProductForm() {
                 });
               },
             })}
-            className="w-full rounded-lg border border-gray-300 px-4 py-2 bg-white"
+            className="input file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-accent file:px-3.5 file:py-1 file:text-xs file:font-bold file:text-accent-foreground hover:file:bg-primary hover:file:text-primary-foreground"
           />
           {errors.image && (
-            <p className="text-red-500 text-sm mt-1">
+            <p className="mt-1 text-xs font-medium text-brand-coral">
               {errors.image.message as string}
             </p>
           )}
 
           {preview && (
-            <div className="mt-4">
+            <div className="mt-3">
               <img
                 src={preview}
-                alt="Preview produk"
-                className="w-40 h-40 object-cover rounded-lg border"
+                alt="Product preview"
+                className="h-36 w-36 rounded-2xl border border-border object-cover shadow-2xs"
               />
             </div>
           )}
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Deskripsi
+          <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            Description
           </label>
           <textarea
             {...register("description")}
-            className="w-full rounded-lg border border-gray-300 px-4 py-2 text-gray-800 focus:ring-2 focus:ring-blue-500 outline-none resize-none"
-            placeholder="Kejutan dari petani padi"
+            className="input resize-none"
+            placeholder="Describe product quality, weight, or origin..."
             rows={3}
           />
         </div>
 
-        <div>
-          <label
-            htmlFor="category"
-            className="block text-sm font-medium text-gray-700 mb-1"
-          >
-            Kategori
-          </label>
-          <Combobox<CategoryItem>
-            options={categories}
-            getLabel={(c) => c.name}
-            getValue={(c) => c.id}
-            label="Pilih Kategori"
-            onActionEmpty={(val) => onAddCategory(val)}
-            onChange={handleCategoryChange}
-          />
-
-          {errors.categoryId && (
-            <p className="text-red-500 text-sm mt-1">
-              {errors.categoryId.message}
-            </p>
-          )}
-        </div>
-
-        {selectedCategory && (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label
-              htmlFor="sub category"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
-              Sub Kategori
+            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              Category
             </label>
-            <Combobox<Subcategory>
-              options={subCategories}
+            <Combobox<CategoryItem>
+              options={categories}
               getLabel={(c) => c.name}
               getValue={(c) => c.id}
-              label="Pilih Sub Kategori"
-              onActionEmpty={(val) =>
-                onAddSubCategory(selectedCategory?.id, val)
-              }
-              onChange={(val) => {
-                setValue("subCategory", val?.id || "");
-              }}
+              label="Select Category"
+              onActionEmpty={(val) => onAddCategory(val)}
+              onChange={handleCategoryChange}
             />
-
-            {errors.subCategory && (
-              <p className="text-red-500 text-sm mt-1">
-                {errors.subCategory.message}
+            {errors.categoryId && (
+              <p className="mt-1 text-xs font-medium text-brand-coral">
+                {errors.categoryId.message}
               </p>
             )}
           </div>
-        )}
+
+          {selectedCategory && (
+            <div>
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                Subcategory
+              </label>
+              <Combobox<Subcategory>
+                options={subCategories}
+                getLabel={(c) => c.name}
+                getValue={(c) => c.id}
+                label="Select Subcategory"
+                onActionEmpty={(val) =>
+                  onAddSubCategory(selectedCategory?.id, val)
+                }
+                onChange={(val) => {
+                  setValue("subCategory", val?.id || "");
+                }}
+              />
+              {errors.subCategory && (
+                <p className="mt-1 text-xs font-medium text-brand-coral">
+                  {errors.subCategory.message}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Variants */}
-      <div>
-        <h2 className="text-xl font-semibold text-gray-800 mb-4">Varian</h2>
+      {/* Section 2: Variants */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between border-b border-border/70 pb-3">
+          <div>
+            <h2 className="text-base font-bold text-foreground">Variants</h2>
+            <p className="text-xs text-muted-foreground">
+              Define sizes, packaging units, prices, and inventory
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() =>
+              variants.append({
+                name: "",
+                price: 0,
+                quantityType: "unit",
+                stock: 0,
+                image: null,
+              })
+            }
+            className="inline-flex items-center gap-1.5 rounded-xl border border-primary/30 bg-accent px-3.5 py-2 text-xs font-bold text-accent-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
+          >
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Add Variant</span>
+          </button>
+        </div>
 
         <VariantFields
           fields={variants.fields}
@@ -267,30 +296,15 @@ export function NewProductForm() {
           remove={variants.remove}
           errors={errors}
         />
-
-        <button
-          type="button"
-          onClick={() =>
-            variants.append({
-              name: "",
-              price: 0,
-              quantityType: "unit",
-              stock: 0,
-              image: null,
-            })
-          }
-          className="inline-flex items-center px-4 py-2 border border-blue-500 text-blue-600 hover:bg-blue-50 rounded-lg transition"
-        >
-          + Tambah Varian
-        </button>
       </div>
 
-      <div className="pt-6 border-t border-gray-200 flex justify-end">
+      {/* Submit */}
+      <div className="flex justify-end border-t border-border/70 pt-6">
         <button
           type="submit"
-          className="px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition"
+          className="rounded-xl bg-primary px-7 py-3 text-sm font-bold text-primary-foreground shadow-xs transition-all hover:bg-primary/90 active:scale-[0.98]"
         >
-          Masukan Produk
+          Save Product
         </button>
       </div>
     </form>

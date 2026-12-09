@@ -1,5 +1,4 @@
-import { Minus, Plus, ShoppingCart, ShieldCheck, Truck } from "lucide-react";
-import { toast } from "sonner";
+import { Minus, Plus, ShieldCheck, ShoppingCart, Truck } from "lucide-react";
 
 interface ProductActionsProps {
   price: number;
@@ -23,68 +22,86 @@ export function ProductActions({
   handleCheckout,
 }: ProductActionsProps) {
   return (
-    <div className="hidden lg:block lg:col-span-3 relative">
-      <div className="sticky top-24 p-6 rounded-2xl border border-slate-200 shadow-[0_4px_20px_rgba(0,0,0,0.03)] bg-white">
-        <h3 className="font-bold text-slate-900 mb-4">Atur Jumlah</h3>
+    <div className="relative hidden lg:col-span-3 lg:block">
+      <div className="sticky top-24 rounded-3xl border border-border/80 bg-card p-6 shadow-[0_8px_30px_-14px_rgba(20,33,26,0.1)]">
+        <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-muted-foreground">
+          Atur Pembelian
+        </h2>
 
-        <div className="flex items-center gap-3 mb-6">
-          <div className="flex items-center bg-slate-50 rounded-lg border border-slate-200 p-1">
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <div className="flex items-center rounded-xl border border-border bg-surface-subtle p-1">
             <button
+              type="button"
+              aria-label="Kurangi jumlah"
               onClick={() => setQty((q) => Math.max(1, q - 1))}
               disabled={qty <= 1 || isOutOfStock}
-              className="w-8 h-8 flex items-center justify-center rounded bg-white text-slate-600 shadow-sm hover:text-slate-900 disabled:opacity-50 transition-all"
+              className="flex h-8 w-8 items-center justify-center rounded-lg bg-card text-foreground shadow-2xs transition-colors hover:bg-accent hover:text-primary disabled:opacity-40"
             >
-              <Minus size={16} />
+              <Minus size={15} />
             </button>
-            <span className="w-10 text-center font-bold text-slate-900">
+            <span className="w-10 text-center text-sm font-bold text-foreground tabular-nums">
               {qty}
             </span>
             <button
+              type="button"
+              aria-label="Tambah jumlah"
               onClick={() => setQty((q) => Math.min(stock, q + 1))}
               disabled={qty >= stock || isOutOfStock}
-              className="w-8 h-8 flex items-center justify-center rounded bg-white text-slate-600 shadow-sm hover:text-slate-900 disabled:opacity-50 transition-all"
+              className="flex h-8 w-8 items-center justify-center rounded-lg bg-card text-foreground shadow-2xs transition-colors hover:bg-accent hover:text-primary disabled:opacity-40"
             >
-              <Plus size={16} />
+              <Plus size={15} />
             </button>
           </div>
-          <span className="text-sm text-slate-500">
-            Stok: <span className="font-medium text-slate-900">{stock}</span>
+          <span className="text-xs text-muted-foreground">
+            Stok: <strong className="text-foreground tabular-nums">{stock}</strong>
           </span>
         </div>
 
-        <div className="flex justify-between items-center mb-6">
-          <span className="text-slate-500 text-sm">Subtotal</span>
-          <span className="text-lg font-bold text-slate-900">
+        <div className="mb-5 flex items-baseline justify-between rounded-2xl bg-surface-subtle px-4 py-3">
+          <span className="text-xs font-medium text-muted-foreground">
+            Subtotal
+          </span>
+          <span className="text-lg font-extrabold text-primary tabular-nums">
             Rp {(price * qty).toLocaleString("id-ID")}
           </span>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           <button
+            type="button"
             disabled={loading || isOutOfStock}
             onClick={handleAddToCart}
-            className="w-full bg-slate-900 text-white py-3 rounded-xl font-bold text-sm hover:bg-slate-800 active:scale-[0.98] transition-all shadow-lg shadow-slate-900/10 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-sm font-bold text-primary-foreground shadow-xs transition-all hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <ShoppingCart size={18} />
-            {loading ? "..." : "Keranjang"}
+            <ShoppingCart size={17} aria-hidden="true" />
+            <span>{loading ? "Memproses..." : "+ Keranjang"}</span>
           </button>
           <button
+            type="button"
             disabled={loading || isOutOfStock}
             onClick={handleCheckout}
-            className="w-full bg-white text-slate-900 border border-slate-200 py-3 rounded-xl font-bold text-sm hover:border-slate-900 hover:bg-slate-50 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full rounded-xl border-2 border-primary/25 bg-card py-2.5 text-sm font-bold text-primary transition-all hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
           >
             Beli Langsung
           </button>
         </div>
 
-        <div className="mt-6 pt-6 border-t border-slate-100 space-y-3">
-          <div className="flex items-center gap-2 text-xs text-slate-500">
-            <ShieldCheck size={16} className="text-emerald-600" />
-            <span>Garansi 100% Original</span>
+        <div className="mt-5 space-y-2.5 border-t border-border/80 pt-5">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <ShieldCheck
+              size={15}
+              className="shrink-0 text-primary"
+              aria-hidden="true"
+            />
+            <span>Kualitas terjamin & siap pakai</span>
           </div>
-          <div className="flex items-center gap-2 text-xs text-slate-500">
-            <Truck size={16} className="text-blue-600" />
-            <span>Pengiriman Aman</span>
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Truck
+              size={15}
+              className="shrink-0 text-brand-coral"
+              aria-hidden="true"
+            />
+            <span>Pengiriman cepat sampai rumah</span>
           </div>
         </div>
       </div>

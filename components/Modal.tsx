@@ -1,13 +1,12 @@
-// d:\project\warimas\warimas_fe\components\Modal.tsx
-
 "use client";
 
 import { useRouter } from "next/navigation";
+import { X } from "lucide-react";
 import { MouseEventHandler, useCallback, useEffect, useRef } from "react";
 
 export default function Modal({ children }: { children: React.ReactNode }) {
-  const overlay = useRef(null);
-  const wrapper = useRef(null);
+  const overlay = useRef<HTMLDivElement>(null);
+  const wrapper = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
   const onDismiss = useCallback(() => {
@@ -17,10 +16,10 @@ export default function Modal({ children }: { children: React.ReactNode }) {
   const onClick: MouseEventHandler = useCallback(
     (e) => {
       if (e.target === overlay.current || e.target === wrapper.current) {
-        if (onDismiss) onDismiss();
+        onDismiss();
       }
     },
-    [onDismiss, overlay, wrapper],
+    [onDismiss],
   );
 
   const onKeyDown = useCallback(
@@ -38,29 +37,20 @@ export default function Modal({ children }: { children: React.ReactNode }) {
   return (
     <div
       ref={overlay}
-      className="fixed z-50 left-0 right-0 top-0 bottom-0 mx-auto bg-black/60 backdrop-blur-sm flex items-center justify-center"
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-foreground/50 p-4 backdrop-blur-xs animate-in fade-in duration-150"
       onClick={onClick}
     >
-      <div ref={wrapper} className="relative w-full max-w-md p-6">
-        <div className="bg-white rounded-xl shadow-2xl relative overflow-hidden flex flex-col max-h-[90vh]">
+      <div ref={wrapper} className="relative w-full max-w-md">
+        <div className="relative flex max-h-[90vh] flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-2xl animate-in zoom-in-95 duration-150">
           <button
+            type="button"
             onClick={onDismiss}
-            className="absolute top-4 right-4 p-2 hover:bg-slate-100 rounded-full transition-colors z-10"
+            aria-label="Tutup dialog"
+            className="absolute right-4 top-4 z-10 rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
+            <X className="h-5 w-5" />
           </button>
           <div className="overflow-y-auto">{children}</div>
         </div>

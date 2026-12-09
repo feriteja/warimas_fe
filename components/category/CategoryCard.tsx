@@ -1,66 +1,55 @@
 import { CategoryItem } from "@/types";
+import { ArrowRight, FolderKanban } from "lucide-react";
+import Link from "next/link";
 
 const CategoryCard = ({ item }: { item: CategoryItem }) => {
   return (
-    <div className="group flex flex-col justify-between p-6 bg-white border border-gray-200 rounded-2xl hover:border-blue-300 hover:shadow-lg transition-all duration-300 ease-in-out cursor-pointer h-full">
-      <div>
-        <div className="flex items-center justify-between mb-4">
-          <div className="w-10 h-10 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-colors duration-300">
-            {/* Folder Icon SVG */}
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
-            </svg>
-          </div>
-          <span className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-blue-600 transition-all duration-300">
-            {/* Arrow Icon SVG */}
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M5 12h14" />
-              <path d="m12 5 7 7-7 7" />
-            </svg>
-          </span>
-        </div>
-
-        <h3 className="text-lg font-semibold text-gray-900 mb-3 group-hover:text-blue-700 transition-colors">
-          {item.name}
-        </h3>
-
-        <div className="flex flex-wrap gap-2">
-          {item.subcategories.slice(0, 3).map((sub) => (
+    <Link
+      href={`/search?cs=${encodeURIComponent(item.slug)}`}
+      className="group block h-full rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      <article className="flex h-full flex-col justify-between rounded-2xl border border-border/80 bg-card p-5 shadow-[0_1px_2px_rgba(20,33,26,0.03)] transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[0_12px_28px_-14px_rgba(21,122,75,0.22)]">
+        <div>
+          <div className="mb-4 flex items-center justify-between">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent text-primary transition-colors duration-200 group-hover:bg-primary group-hover:text-primary-foreground">
+              <FolderKanban className="h-5 w-5" aria-hidden="true" />
+            </div>
             <span
-              key={sub.id}
-              className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-gray-50 text-gray-600 border border-gray-100"
+              aria-hidden="true"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-surface-subtle text-muted-foreground transition-all duration-200 group-hover:translate-x-0.5 group-hover:bg-accent group-hover:text-primary"
             >
-              {sub.name}
+              <ArrowRight className="h-4 w-4" />
             </span>
-          ))}
-          {item.subcategories.length > 3 && (
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium text-gray-400">
-              +{item.subcategories.length - 3} lainnya
-            </span>
+          </div>
+
+          <h2 className="mb-3 text-base font-bold tracking-tight text-foreground transition-colors group-hover:text-primary">
+            {item.name}
+          </h2>
+
+          {item.subcategories && item.subcategories.length > 0 ? (
+            <div className="flex flex-wrap gap-1.5">
+              {item.subcategories.slice(0, 4).map((sub) => (
+                <span
+                  key={sub.id}
+                  className="inline-flex items-center rounded-full border border-border/70 bg-surface-subtle px-2.5 py-0.5 text-xs font-medium text-muted-foreground"
+                >
+                  {sub.name}
+                </span>
+              ))}
+              {item.subcategories.length > 4 && (
+                <span className="inline-flex items-center rounded-full bg-brand-coral-soft px-2 py-0.5 text-xs font-semibold text-brand-coral">
+                  +{item.subcategories.length - 4} lainnya
+                </span>
+              )}
+            </div>
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              Lihat semua produk di kategori ini
+            </p>
           )}
         </div>
-      </div>
-    </div>
+      </article>
+    </Link>
   );
 };
 

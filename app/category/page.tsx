@@ -5,19 +5,19 @@ import ErrorState from "@/components/category/Error";
 import SkeletonCard from "@/components/category/Skeleton";
 import { getCategory } from "@/services/category.service";
 import { CategoryData, CategoryItem } from "@/types";
+import { CheckCircle2, LayoutGrid } from "lucide-react";
+import Link from "next/link";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 
 const fetchCategory = async (page: number): Promise<CategoryData> => {
   try {
     const data = await getCategory({ page });
     if (!data) {
-      // Memastikan kita selalu memberikan error jika API tidak mengembalikan data
       throw new Error("Tidak ada data yang diterima dari server.");
     }
     return data;
   } catch (error) {
     console.error("Gagal mengambil kategori:", error);
-    // Melempar kembali error agar bisa ditangkap oleh logika komponen
     throw error;
   }
 };
@@ -29,10 +29,8 @@ export default function CategoryPage() {
   const [hasMore, setHasMore] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Ref for the intersection observer (infinite scroll trigger)
   const observer = useRef<IntersectionObserver | null>(null);
 
-  // The callback reference for the last element in the list
   const lastElementRef = useCallback(
     (node: HTMLDivElement) => {
       if (loading) return;
@@ -46,7 +44,7 @@ export default function CategoryPage() {
 
       if (node) observer.current.observe(node);
     },
-    [loading, hasMore, error]
+    [loading, hasMore, error],
   );
 
   useEffect(() => {
@@ -54,8 +52,11 @@ export default function CategoryPage() {
       setLoading(true);
       try {
         const { items: newItems, pageInfo } = await fetchCategory(page);
-
-        setItems((prev) => [...prev, ...newItems]);
+        setItems((prev) => {
+          const existingIds = new Set(prev.map((p) => p.id));
+          const uniqueNew = newItems.filter((n) => !existingIds.has(n.id));
+          return [...prev, ...uniqueNew];
+        });
         setHasMore(pageInfo.hasNextPage);
       } catch (error) {
         console.error("Gagal memuat kategori", error);
@@ -69,38 +70,59 @@ export default function CategoryPage() {
   }, [page]);
 
   return (
-    <main className="min-h-screen bg-gray-50/50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
-        {/* Header Section */}
-        <div className="mb-10 text-center sm:text-left">
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-            Kategori Produk
-          </h1>
-          <p className="mt-3 text-lg text-gray-500 max-w-2xl">
-            Jelajahi katalog lengkap kami untuk kebutuhan rumah tangga dan
-            peralatan.
-          </p>
+    <main className="min-h-screen bg-background px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <div className="mx-auto max-w-7xl">
+        {/* Breadcrumb */}
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-5 flex items-center gap-2 text-xs font-medium text-muted-foreground"
+        >
+          <Link href="/" className="transition-colors hover:text-primary">
+            Beranda
+          </Link>
+          <span aria-hidden="true">/</span>
+          <span className="font-semibold text-foreground">Kategori</span>
+        </nav>
+
+        {/* Header Banner */}
+        <div className="mb-8 flex flex-col justify-between gap-4 rounded-3xl border border-border/80 bg-gradient-to-br from-accent/70 via-card to-card p-6 sm:flex-row sm:items-center sm:p-8">
+          <div className="flex items-start gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm">
+              <LayoutGrid className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+                Semua Kategori
+              </h1>
+              <p className="mt-1 max-w-xl text-sm text-muted-foreground sm:text-base">
+                Jelajahi katalog bahan dapur, sembako, dan kebutuhan harian
+                rumah tangga di Warimas.
+              </p>
+            </div>
+          </div>
+
+          {items.length > 0 && (
+            <span className="inline-flex w-fit shrink-0 items-center rounded-full border border-primary/20 bg-card px-4 py-1.5 text-xs font-bold text-primary tabular-nums">
+              {items.length} kategori dimuat
+            </span>
+          )}
         </div>
 
         {/* Grid Layout */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {/* Tampilkan status error jika ada dan belum ada item */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {error && items.length === 0 && <ErrorState message={error} />}
 
           {items.map((item, index) => {
-            // Attach ref to the last item to trigger load more
             if (items.length === index + 1) {
               return (
                 <div ref={lastElementRef} key={item.id}>
                   <CategoryCard item={item} />
                 </div>
               );
-            } else {
-              return <CategoryCard key={item.id} item={item} />;
             }
+            return <CategoryCard key={item.id} item={item} />;
           })}
 
-          {/* Tampilkan skeleton hanya saat memuat dan tidak ada error */}
           {loading && !error && (
             <>
               <SkeletonCard />
@@ -111,33 +133,20 @@ export default function CategoryPage() {
           )}
         </div>
 
-        {/* Tampilkan error di bagian bawah daftar */}
         {error && items.length > 0 && (
           <div className="mt-8">
             <ErrorState message={error} />
           </div>
         )}
 
-        {/* End of List State */}
-        {!hasMore && !loading && !error && (
-          <div className="mt-16 text-center">
-            <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-green-100 text-green-600 mb-3">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                <polyline points="22 4 12 14.01 9 11.01" />
-              </svg>
+        {!hasMore && !loading && !error && items.length > 0 && (
+          <div className="mt-12 flex flex-col items-center justify-center text-center">
+            <div className="mb-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-accent text-primary">
+              <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
             </div>
-            <p className="text-gray-500">Anda telah mencapai akhir daftar.</p>
+            <p className="text-sm font-medium text-muted-foreground">
+              Semua kategori telah ditampilkan.
+            </p>
           </div>
         )}
       </div>

@@ -20,3 +20,14 @@ export type CreateProductVariantInput = {
   imageUrl?: string;
   description?: string;
 };
+
+export type UpdateProductVariantInput = {
+  id: string;
+  productId: string;
+  quantityType?: QuantityType;
+  name?: string;
+  price?: number;
+  stock?: number;
+  imageUrl?: string;
+  description?: string;
+};

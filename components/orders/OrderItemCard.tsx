@@ -1,6 +1,17 @@
-import { OrderType } from "@/types";
 import { ShoppingBag, Calendar, ArrowRight } from "lucide-react";
 import Link from "next/link";
+
+type OrderType = {
+  id: string | number;
+  createdAt: string;
+  status: string;
+  totalPrice: number;
+  items: {
+    productName: string;
+    variantName: string;
+    quantity: number;
+  }[];
+};
 
 export default function OrderItemCard({ order }: { order: OrderType }) {
   // Status Color Logic

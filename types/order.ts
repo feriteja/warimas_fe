@@ -206,3 +206,20 @@ export interface OrderList {
 export interface OrderListResponse {
   data: { orderList: OrderList };
 }
+
+export interface CreatePosOrderInput {
+  items: {
+    variantId: string;
+    quantity: number;
+  }[];
+  paymentMethod: "CASH" | "QRIS" | "TRANSFER" | string;
+  discount?: number;
+  customerName?: string;
+  applyTax?: boolean;
+}
+
+export interface CreatePosOrderResponse {
+  success: boolean;
+  message?: string | null;
+  order?: Order | null;
+}

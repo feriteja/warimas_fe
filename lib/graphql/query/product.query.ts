@@ -12,7 +12,7 @@ query ProductList(
     hasNext
     
    items { id name sellerId sellerName status
-    variants { id name price } 
+    variants { id name price stock imageUrl quantityType } 
     description 
     imageUrl
     subcategoryID 

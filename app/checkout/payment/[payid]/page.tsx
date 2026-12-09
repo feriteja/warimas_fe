@@ -3,11 +3,12 @@ import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { getPaymentOrderInfo } from "@/services/order.service";
 import Link from "next/link";
+import { ShieldCheck } from "lucide-react";
 import { PaymentDetails } from "./PaymentDetails";
 import { PaymentInstructions } from "./PaymentInstructions";
 import { OrderSummary } from "./OrderSummary";
 
-export const metadata: Metadata = { title: "Secure Payment | View Order" };
+export const metadata: Metadata = { title: "Pembayaran Aman | Warimas" };
 
 export default async function CheckoutPaymentPage({
   params,
@@ -34,26 +35,46 @@ export default async function CheckoutPaymentPage({
   });
 
   return (
-    <main className="min-h-screen bg-[#f8fafc] pb-20 pt-8 antialiased">
-      <div className="mx-auto max-w-[1000px] px-6">
-        {/* Top Navigation / Breadcrumb */}
-        <nav className="mb-8 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-sm text-slate-500">
-            <Link href="/" className="hover:text-slate-800">
-              Store
+    <main className="min-h-screen bg-background pb-20 pt-6 sm:pt-8">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        {/* Top Bar / Breadcrumb */}
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-6 flex flex-wrap items-center justify-between gap-3"
+        >
+          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+            <Link href="/" className="transition-colors hover:text-primary">
+              Beranda
             </Link>
-            <span>/</span>
-            <span className="font-medium text-slate-900">Payment</span>
+            <span aria-hidden="true">/</span>
+            <Link
+              href="/orders"
+              className="transition-colors hover:text-primary"
+            >
+              Pesanan
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span className="font-semibold text-foreground">Pembayaran</span>
           </div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-400">
-            <span className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
-            SECURE ENCRYPTED
+
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-accent px-3 py-1 text-[11px] font-bold text-accent-foreground">
+            <ShieldCheck className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+            <span>PEMBAYARAN TERENKRIPSI</span>
           </div>
         </nav>
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div className="mb-6">
+          <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+            Selesaikan Pembayaran
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Ikuti detail dan panduan di bawah sebelum batas waktu berakhir.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
           {/* Main Content Area (Left) */}
-          <div className="lg:col-span-7 space-y-6">
+          <div className="space-y-6 lg:col-span-7">
             <PaymentDetails
               payment={data.payment}
               status={data.status}
@@ -63,7 +84,7 @@ export default async function CheckoutPaymentPage({
           </div>
 
           {/* Sidebar Area (Right) */}
-          <div className="lg:col-span-5 space-y-6">
+          <div className="space-y-6 lg:col-span-5">
             <OrderSummary data={data} />
           </div>
         </div>

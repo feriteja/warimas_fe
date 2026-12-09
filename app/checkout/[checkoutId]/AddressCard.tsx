@@ -1,16 +1,22 @@
 "use client";
 
 import { createAddress } from "@/services/address.service";
-// import { createAddress } from "@/services/address.service";
 import { updateAddressCheckoutSessionData } from "@/services/order.service";
 import { AddressType, CreateAddressPayload } from "@/types";
-import { CheckCircle2, ChevronLeft, Loader2, MapPin, Plus } from "lucide-react";
+import {
+  CheckCircle2,
+  ChevronLeft,
+  Loader2,
+  MapPin,
+  Plus,
+  X,
+} from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 export default function AddressCard({
   selectedAddress,
-  totalAddress,
   addressList,
   status,
 }: {
@@ -22,7 +28,7 @@ export default function AddressCard({
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const params = useParams<{ checkoutId: string }>();
-  if (!params?.checkoutId) return;
+  if (!params?.checkoutId) return null;
 
   const handleSelect = async (address: AddressType) => {
     try {
@@ -32,64 +38,69 @@ export default function AddressCard({
       });
 
       setOpen(false);
+      toast.success("Alamat pengiriman diperbarui");
       router.refresh();
     } catch (err) {
       console.error(err);
-      alert("Gagal mengubah alamat. Silakan coba lagi.");
+      toast.error("Gagal mengubah alamat. Silakan coba lagi.");
     }
   };
 
   const handleSuccessAdd = () => {
+    toast.success("Alamat baru berhasil ditambahkan");
     router.refresh();
-    // Optional: You might want to keep the modal open or close it
-    // If you want to auto-select the new address, logic would be needed here
-    // For now, just refreshing to show the new address in the list
   };
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition-all hover:shadow-md">
-      <div className="flex items-start justify-between">
-        <div className="flex gap-4">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-            <MapPin size={22} />
+    <section className="rounded-3xl border border-border/80 bg-card p-6 shadow-[0_1px_3px_rgba(20,33,26,0.04)]">
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex items-start gap-4">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-primary">
+            <MapPin size={20} aria-hidden="true" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-blue-600">
+              <span className="text-xs font-bold uppercase tracking-wider text-primary">
                 Alamat Pengiriman
               </span>
               {selectedAddress && (
-                <CheckCircle2 size={14} className="text-green-500" />
+                <CheckCircle2
+                  size={14}
+                  className="text-primary"
+                  aria-hidden="true"
+                />
               )}
             </div>
+
             {!selectedAddress ? (
-              <p className="text-sm text-gray-400">Belum ada alamat</p>
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                Belum ada alamat dipilih. Pilih atau tambahkan alamat
+                pengiriman.
+              </p>
             ) : (
-              <>
-                <p className="mt-1 font-bold text-gray-900">
+              <div className="mt-1.5 space-y-0.5">
+                <p className="text-base font-bold text-foreground">
                   {selectedAddress.name}
+                  {selectedAddress.receiverName
+                    ? ` • ${selectedAddress.receiverName}`
+                    : ""}
                 </p>
-                <p className="text-sm text-gray-500">{selectedAddress.phone}</p>
-                <p className="mt-2 text-sm leading-relaxed text-gray-600">
+                <p className="font-mono text-xs text-muted-foreground">
+                  {selectedAddress.phone}
+                </p>
+                <p className="pt-1 text-sm leading-relaxed text-muted-foreground">
                   {selectedAddress.addressLine1}
                 </p>
-              </>
+              </div>
             )}
           </div>
         </div>
 
         <button
-          type="button" // Always specify type to prevent accidental form submissions
+          type="button"
           disabled={status !== "PENDING"}
           onClick={() => setOpen(true)}
-          className="
-    rounded-md px-3 py-1.5 text-xs font-semibold tracking-wide
-    transition-all duration-200
-    
-    bg-gray-100 text-gray-600 hover:bg-blue-50 hover:text-blue-600
-    
-    disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-gray-100 disabled:hover:text-gray-600
-  "
+          className="shrink-0 rounded-xl border border-border bg-surface-subtle px-3.5 py-2 text-xs font-bold text-foreground transition-colors hover:border-primary/40 hover:bg-accent hover:text-accent-foreground disabled:cursor-not-allowed disabled:opacity-45"
         >
           {addressList.length === 0 ? "Tambah" : "Ganti"}
         </button>
@@ -104,7 +115,7 @@ export default function AddressCard({
           onSuccessAdd={handleSuccessAdd}
         />
       )}
-    </div>
+    </section>
   );
 }
 
@@ -125,6 +136,14 @@ function AddressModal({
 }: AddressModalProps) {
   const [view, setView] = useState<"list" | "add">("list");
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
+
   if (view === "add") {
     return (
       <AddAddressForm
@@ -139,47 +158,74 @@ function AddressModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/60 backdrop-blur-sm p-4"
-      onClick={(e) => e.stopPropagation()}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="select-address-title"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-foreground/45 p-4 backdrop-blur-xs"
+      onClick={onClose}
     >
-      <div className="w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl">
-        <div className="border-b px-6 py-4 flex justify-between items-center">
-          <h2 className="text-lg font-bold">Pilih Alamat</h2>
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-lg overflow-hidden rounded-3xl border border-border bg-card shadow-2xl"
+      >
+        <div className="flex items-center justify-between border-b border-border px-6 py-4">
+          <h2 id="select-address-title" className="text-base font-bold text-foreground">
+            Pilih Alamat Pengiriman
+          </h2>
           <button
+            type="button"
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600"
+            aria-label="Tutup modal alamat"
+            className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
           >
-            ✕
+            <X className="h-5 w-5" />
           </button>
         </div>
-        <div className="max-h-[60vh] overflow-y-auto p-4 space-y-3">
+
+        <div className="max-h-[60vh] space-y-3 overflow-y-auto p-5">
           {addressList.length === 0 && (
-            <div className="text-center py-8 text-gray-500">
+            <div className="py-8 text-center text-sm text-muted-foreground">
               Belum ada alamat tersimpan.
             </div>
           )}
 
-          {addressList.map((addr: AddressType) => (
-            <div
-              key={addr.id}
-              onClick={() => onSelect(addr)}
-              className={`cursor-pointer rounded-2xl border-2 p-4 transition-all ${
-                selectedId === addr.id
-                  ? "border-blue-600 bg-blue-50/50"
-                  : "border-gray-100 hover:border-gray-200"
-              }`}
-            >
-              <p className="font-bold text-gray-900">{addr.name}</p>
-              <p className="text-sm text-gray-500">{addr.addressLine1}</p>
-            </div>
-          ))}
+          {addressList.map((addr: AddressType) => {
+            const isSelected = selectedId === addr.id;
+            return (
+              <button
+                type="button"
+                key={addr.id}
+                onClick={() => onSelect(addr)}
+                className={`flex w-full items-start justify-between gap-3 rounded-2xl border-2 p-4 text-left transition-all ${
+                  isSelected
+                    ? "border-primary bg-accent/60"
+                    : "border-border/80 bg-card hover:border-primary/40 hover:bg-surface-subtle"
+                }`}
+              >
+                <div>
+                  <p className="font-bold text-foreground">{addr.name}</p>
+                  <p className="mt-0.5 text-sm text-muted-foreground">
+                    {addr.addressLine1}
+                  </p>
+                </div>
+                {isSelected && (
+                  <CheckCircle2
+                    size={18}
+                    className="mt-0.5 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
+            );
+          })}
 
           <button
+            type="button"
             onClick={() => setView("add")}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50 p-4 font-semibold text-blue-600 transition-all hover:border-blue-300 hover:bg-blue-100"
+            className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-primary/35 bg-accent/40 p-4 text-sm font-bold text-primary transition-colors hover:border-primary hover:bg-accent"
           >
-            <Plus size={20} />
-            Tambah Alamat Baru
+            <Plus size={18} aria-hidden="true" />
+            <span>Tambah Alamat Baru</span>
           </button>
         </div>
       </div>
@@ -237,12 +283,11 @@ function AddAddressForm({
           },
           setAsDefault: formData.setAsDefault,
         },
-      }); //Type '{ name: string; receiverName: string; phone: string; addressLine1: string; addressLine2: string; city: string; province: string; postalCode: string; country: string; setAsDefault: boolean; }' is missing the following properties from type 'AddressType': id, isDefaultts(2739)
-      // address.ts(16, 3): The expected type comes from property 'address' which is declared here on type 'createAddressInput'
+      });
       onSuccess();
     } catch (error) {
       console.error("Failed to create address:", error);
-      alert("Gagal menambahkan alamat. Silakan coba lagi.");
+      toast.error("Gagal menambahkan alamat. Silakan coba lagi.");
     } finally {
       setIsLoading(false);
     }
@@ -250,27 +295,34 @@ function AddAddressForm({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/60 backdrop-blur-sm p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="add-address-title"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-foreground/45 p-4 backdrop-blur-xs"
       onClick={(e) => e.stopPropagation()}
     >
-      <div className="w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl">
-        <div className="border-b px-6 py-4 flex items-center gap-3">
+      <div className="w-full max-w-lg overflow-hidden rounded-3xl border border-border bg-card shadow-2xl">
+        <div className="flex items-center gap-3 border-b border-border px-6 py-4">
           <button
+            type="button"
             onClick={onCancel}
-            className="rounded-full p-1 hover:bg-gray-100"
+            aria-label="Kembali ke daftar alamat"
+            className="rounded-xl p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
           >
-            <ChevronLeft size={24} className="text-gray-600" />
+            <ChevronLeft size={20} />
           </button>
-          <h2 className="text-lg font-bold">Tambah Alamat Baru</h2>
+          <h2 id="add-address-title" className="text-base font-bold text-foreground">
+            Tambah Alamat Baru
+          </h2>
         </div>
 
         <form
           onSubmit={handleSubmit}
-          className="max-h-[70vh] overflow-y-auto p-6"
+          className="max-h-[72vh] overflow-y-auto p-6"
         >
           <div className="space-y-4">
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Label Alamat (Contoh: Rumah, Kantor)
               </label>
               <input
@@ -278,14 +330,14 @@ function AddAddressForm({
                 name="name"
                 value={formData.name}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="input"
                 placeholder="Rumah"
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">
+                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Nama Penerima
                 </label>
                 <input
@@ -293,11 +345,11 @@ function AddAddressForm({
                   name="receiverName"
                   value={formData.receiverName}
                   onChange={handleChange}
-                  className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="input"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">
+                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   No. Telepon
                 </label>
                 <input
@@ -305,13 +357,13 @@ function AddAddressForm({
                   name="phone"
                   value={formData.phone}
                   onChange={handleChange}
-                  className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="input"
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Alamat Lengkap
               </label>
               <input
@@ -319,27 +371,27 @@ function AddAddressForm({
                 name="addressLine1"
                 value={formData.addressLine1}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="input"
                 placeholder="Nama Jalan, No. Rumah, RT/RW"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Detail Lainnya (Opsional)
               </label>
               <input
                 name="addressLine2"
                 value={formData.addressLine2}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="input"
                 placeholder="Patokan, Gedung, dll"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">
+                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Kota
                 </label>
                 <input
@@ -347,11 +399,11 @@ function AddAddressForm({
                   name="city"
                   value={formData.city}
                   onChange={handleChange}
-                  className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="input"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">
+                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Provinsi
                 </label>
                 <input
@@ -359,14 +411,14 @@ function AddAddressForm({
                   name="province"
                   value={formData.province}
                   onChange={handleChange}
-                  className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="input"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">
+                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Kode Pos
                 </label>
                 <input
@@ -374,11 +426,11 @@ function AddAddressForm({
                   name="postalCode"
                   value={formData.postalCode}
                   onChange={handleChange}
-                  className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="input"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">
+                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Negara
                 </label>
                 <input
@@ -386,44 +438,44 @@ function AddAddressForm({
                   name="country"
                   value={formData.country}
                   onChange={handleChange}
-                  className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="input"
                 />
               </div>
             </div>
 
-            <div className="flex items-center gap-2 pt-2">
+            <div className="flex items-center gap-2.5 pt-1">
               <input
                 type="checkbox"
                 id="setAsDefault"
                 name="setAsDefault"
                 checked={formData.setAsDefault}
                 onChange={handleChange}
-                className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                className="h-4 w-4 rounded border-input accent-primary"
               />
               <label
                 htmlFor="setAsDefault"
-                className="text-sm font-medium text-gray-700"
+                className="text-sm font-medium text-foreground"
               >
                 Jadikan alamat utama
               </label>
             </div>
           </div>
 
-          <div className="mt-8 flex gap-3">
+          <div className="mt-7 flex gap-3">
             <button
               type="button"
               onClick={onCancel}
-              className="flex-1 rounded-xl border border-gray-200 bg-white py-3 font-semibold text-gray-700 hover:bg-gray-50"
+              className="flex-1 rounded-xl border border-border bg-card py-3 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isLoading}
-              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 font-semibold text-white shadow-lg shadow-blue-200 hover:bg-blue-700 disabled:opacity-70"
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary py-3 text-sm font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:opacity-60"
             >
-              {isLoading && <Loader2 size={18} className="animate-spin" />}
-              Simpan Alamat
+              {isLoading && <Loader2 size={16} className="animate-spin" />}
+              <span>Simpan Alamat</span>
             </button>
           </div>
         </form>

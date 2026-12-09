@@ -1,12 +1,10 @@
-// d:\project\warimas\warimas_fe\app\checkout\[checkoutId]\PaymentMethodCard.tsx
-
 "use client";
 
 import { PaymentMethod } from "@/types";
 import { useState, useTransition } from "react";
-import { updatePaymentMethod } from "./actions";
 import { updatePaymentMethodeCheckoutSessionData } from "@/services/order.service";
 import { useRouter } from "next/navigation";
+import { Check, ChevronDown, CreditCard, Wallet } from "lucide-react";
 
 interface Props {
   selectedMethod?: PaymentMethod;
@@ -74,105 +72,96 @@ export default function PaymentMethodCard({
     .flatMap((g) => g.methods)
     .find((m) => m.value === paymentMethod)?.label;
 
+  const isLocked = status === "EXPIRED" || status === "PAID";
+
   return (
-    <section className="rounded-3xl bg-white p-8 shadow-sm border border-gray-100">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-bold text-gray-900">Metode Pembayaran</h2>
-        {/* {status !== "EXPIRED" && status !== "PAID" && (
+    <section className="rounded-3xl border border-border/80 bg-card p-6 shadow-[0_1px_3px_rgba(20,33,26,0.04)]">
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-accent text-primary">
+            <CreditCard size={19} aria-hidden="true" />
+          </div>
+          <div>
+            <h2 className="text-base font-bold text-foreground">
+              Metode Pembayaran
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Pilih kanal pembayaran yang paling nyaman
+            </p>
+          </div>
+        </div>
+
+        {!isLocked && (
           <button
-            className="text-sm font-semibold text-blue-600 hover:text-blue-700"
+            type="button"
+            onClick={() => setIsOpen((v) => !v)}
+            className="inline-flex items-center gap-1 rounded-xl border border-border bg-surface-subtle px-3 py-1.5 text-xs font-bold text-foreground transition-colors hover:border-primary/40 hover:bg-accent hover:text-accent-foreground"
           >
-            {isOpen ? "Tutup" : "Ubah"}
+            <span>{isOpen ? "Tutup" : paymentMethod ? "Ubah" : "Pilih"}</span>
+            <ChevronDown
+              size={14}
+              aria-hidden="true"
+              className={`transition-transform ${isOpen ? "rotate-180" : ""}`}
+            />
           </button>
-        )} */}
+        )}
       </div>
 
       {!isOpen ? (
         <button
           type="button"
-          onClick={() => setIsOpen(!isOpen)}
-          className="flex w-full items-center cursor-pointer gap-4 p-4 rounded-2xl bg-gray-50 border border-gray-100 text-left transition-colors hover:bg-gray-100"
+          disabled={isLocked}
+          onClick={() => setIsOpen(true)}
+          className="flex w-full items-center gap-4 rounded-2xl border border-border/80 bg-surface-subtle/70 p-4 text-left transition-colors hover:border-primary/35 hover:bg-accent/40 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <div className="h-12 w-12 rounded-xl bg-white flex items-center justify-center shadow-sm border border-gray-100">
-            <svg
-              className="w-6 h-6 text-gray-400"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={1.5}
-                d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"
-              />
-            </svg>
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border/70 bg-card text-primary shadow-2xs">
+            <Wallet size={20} aria-hidden="true" />
           </div>
-          <div>
-            <p className="font-semibold text-gray-900">
+          <div className="min-w-0 flex-1">
+            <p className="font-bold text-foreground">
               {selectedLabel || "Pilih Metode Pembayaran"}
             </p>
-            <p className="text-sm text-gray-500">
-              {paymentMethod ? "Metode pembayaran terpilih" : "Belum dipilih"}
+            <p className="text-xs text-muted-foreground">
+              {paymentMethod
+                ? "Metode pembayaran terpilih"
+                : "Klik untuk memilih VA, QRIS, E-Wallet, atau Retail"}
             </p>
           </div>
         </button>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-5 pt-2">
           {paymentGroups.map((group) => (
             <div key={group.title}>
-              <h3 className="text-xs font-bold text-gray-400 mb-3 uppercase tracking-wider">
+              <h3 className="mb-2.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 {group.title}
               </h3>
-              <div className="grid gap-3">
-                {group.methods.map((method) => (
-                  <button
-                    key={method.value}
-                    onClick={() => handleSelect(method.value)}
-                    disabled={isPending}
-                    className={`flex items-center gap-4 p-4 rounded-2xl border transition-all text-left w-full ${
-                      paymentMethod === method.value
-                        ? "border-blue-600 bg-blue-50/50 ring-1 ring-blue-600/20"
-                        : "border-gray-200 hover:border-blue-200 hover:bg-gray-50"
-                    }`}
-                  >
-                    <div className="h-10 w-10 rounded-lg bg-white flex items-center justify-center shadow-sm border border-gray-100">
-                      <svg
-                        className="w-5 h-5 text-gray-400"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={1.5}
-                          d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"
-                        />
-                      </svg>
-                    </div>
-                    <span className="font-medium text-gray-900 flex-1">
-                      {method.label}
-                    </span>
-                    {paymentMethod === method.value && (
-                      <div className="h-5 w-5 rounded-full bg-blue-600 flex items-center justify-center">
-                        <svg
-                          className="w-3 h-3 text-white"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={3}
-                            d="M5 13l4 4L19 7"
-                          />
-                        </svg>
-                      </div>
-                    )}
-                  </button>
-                ))}
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {group.methods.map((method) => {
+                  const isSelected = paymentMethod === method.value;
+                  return (
+                    <button
+                      type="button"
+                      key={method.value}
+                      aria-pressed={isSelected}
+                      onClick={() => handleSelect(method.value)}
+                      disabled={isPending}
+                      className={`flex w-full items-center justify-between gap-3 rounded-2xl border-2 px-4 py-3 text-left transition-all disabled:opacity-60 ${
+                        isSelected
+                          ? "border-primary bg-accent/60 text-accent-foreground"
+                          : "border-border/80 bg-card text-foreground hover:border-primary/35 hover:bg-surface-subtle"
+                      }`}
+                    >
+                      <span className="text-sm font-semibold">
+                        {method.label}
+                      </span>
+                      {isSelected && (
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                          <Check size={12} strokeWidth={3} aria-hidden="true" />
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           ))}

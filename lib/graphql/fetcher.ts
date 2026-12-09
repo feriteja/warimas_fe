@@ -92,7 +92,7 @@ export async function graphqlFetch<TData, TVariables = Record<string, unknown>>(
       credentials: "include",
       signal: controller.signal,
       cache,
-      next: { revalidate: 140 },
+      ...(cache !== "no-store" && { next: { revalidate: 140 } }),
       headers: {
         "Content-Type": "application/json",
         "X-Client-Type": "frontend-heavy",

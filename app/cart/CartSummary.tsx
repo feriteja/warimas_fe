@@ -1,4 +1,4 @@
-import { Loader2, ShieldCheck } from "lucide-react";
+import { ArrowRight, Loader2, ShieldCheck } from "lucide-react";
 import { formatIDR } from "@/lib/utils";
 
 type Props = {
@@ -17,53 +17,59 @@ export function CartSummary({
   onCheckout,
 }: Props) {
   return (
-    <div className="hidden lg:block lg:col-span-4">
-      <div className="sticky top-6 space-y-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="mb-6 text-lg font-bold text-slate-800">
+    <aside className="hidden lg:col-span-4 lg:block">
+      <div className="sticky top-24 space-y-4">
+        <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-[0_8px_30px_-14px_rgba(20,33,26,0.1)]">
+          <h2 className="mb-5 text-base font-bold text-foreground">
             Ringkasan Belanja
           </h2>
 
-          <div className="space-y-3 border-b border-slate-100 pb-6">
-            <div className="flex justify-between text-sm text-slate-600">
+          <div className="space-y-3 border-b border-border/80 pb-5">
+            <div className="flex justify-between text-sm text-muted-foreground">
               <span>Total Barang ({totalItems})</span>
-              <span className="font-medium text-slate-900">
+              <span className="font-semibold text-foreground tabular-nums">
                 {formatIDR(totalPrice)}
               </span>
             </div>
-            <div className="flex justify-between text-sm text-slate-600">
-              <span>Total Diskon Barang</span>
-              <span className="font-medium text-green-600">-Rp 0</span>
+            <div className="flex justify-between text-sm text-muted-foreground">
+              <span>Diskon Barang</span>
+              <span className="font-semibold text-primary tabular-nums">
+                -Rp 0
+              </span>
             </div>
           </div>
 
-          <div className="mt-6 flex items-center justify-between">
-            <span className="text-base font-bold text-slate-800">
+          <div className="mt-5 flex items-baseline justify-between">
+            <span className="text-sm font-bold text-foreground">
               Total Harga
             </span>
-            <span className="text-xl font-bold text-green-600">
+            <span className="text-2xl font-extrabold tracking-tight text-primary tabular-nums">
               {formatIDR(totalPrice)}
             </span>
           </div>
 
           <button
+            type="button"
             disabled={selectedCount === 0 || isLoading}
             onClick={onCheckout}
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-green-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-green-200 transition-all hover:-translate-y-0.5 hover:bg-green-700 hover:shadow-xl disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none disabled:translate-y-0"
+            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-sm font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45"
           >
             {isLoading ? (
               <Loader2 className="h-5 w-5 animate-spin" />
             ) : (
-              `Beli (${selectedCount})`
+              <>
+                <span>Lanjut Checkout ({selectedCount})</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </>
             )}
           </button>
         </div>
 
-        <div className="flex items-center justify-center gap-2 rounded-xl border border-green-50 bg-green-50/50 p-4 text-xs font-medium text-green-700">
-          <ShieldCheck size={18} />
-          <span>Transaksi aman & terpercaya</span>
+        <div className="flex items-center justify-center gap-2 rounded-2xl border border-primary/15 bg-accent/60 px-4 py-3 text-xs font-semibold text-accent-foreground">
+          <ShieldCheck size={16} className="text-primary" aria-hidden="true" />
+          <span>Transaksi aman & terjamin oleh Warimas</span>
         </div>
       </div>
-    </div>
+    </aside>
   );
 }

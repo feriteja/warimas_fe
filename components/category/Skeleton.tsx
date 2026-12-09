@@ -1,10 +1,14 @@
 const SkeletonCard = () => (
-  <div className="p-6 bg-white border border-gray-100 rounded-2xl h-64 animate-pulse">
-    <div className="w-10 h-10 bg-gray-200 rounded-full mb-4"></div>
-    <div className="h-6 bg-gray-200 rounded w-3/4 mb-4"></div>
-    <div className="flex gap-2 mt-4">
-      <div className="h-5 bg-gray-200 rounded w-16"></div>
-      <div className="h-5 bg-gray-200 rounded w-20"></div>
+  <div className="h-48 animate-pulse rounded-2xl border border-border/70 bg-card p-5">
+    <div className="mb-4 flex items-center justify-between">
+      <div className="h-11 w-11 rounded-2xl bg-muted" />
+      <div className="h-8 w-8 rounded-full bg-surface-subtle" />
+    </div>
+    <div className="mb-3 h-5 w-3/4 rounded-lg bg-muted" />
+    <div className="flex flex-wrap gap-2">
+      <div className="h-6 w-16 rounded-full bg-surface-subtle" />
+      <div className="h-6 w-20 rounded-full bg-surface-subtle" />
+      <div className="h-6 w-14 rounded-full bg-surface-subtle" />
     </div>
   </div>
 );

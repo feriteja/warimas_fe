@@ -1,29 +1,50 @@
+"use client";
+
 import { ChevronLeft, Share2 } from "lucide-react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 interface MobileHeaderProps {
   productName: string;
 }
 
 export function MobileHeader({ productName }: MobileHeaderProps) {
+  const router = useRouter();
+
+  const handleShare = async () => {
+    try {
+      const url = window.location.href;
+      if (navigator.share) {
+        await navigator.share({ title: productName, url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        toast.success("Tautan produk disalin");
+      }
+    } catch {
+      // User cancelled share sheet
+    }
+  };
+
   return (
-    <div className="md:hidden sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-slate-200/60 supports-[backdrop-filter]:bg-white/60">
-      <div className="flex items-center justify-between px-4 h-14">
-        <Link
-          href="/"
-          className="p-2 -ml-2 hover:bg-slate-100 rounded-full transition-colors"
-        >
-          <ChevronLeft className="w-6 h-6 text-slate-700" />
-        </Link>
-        <h1 className="font-semibold text-slate-900 truncate max-w-[200px] text-sm">
-          {productName}
-        </h1>
-        <div className="flex gap-2">
-          <button className="p-2 -mr-2 hover:bg-slate-100 rounded-full transition-colors">
-            <Share2 className="w-5 h-5 text-slate-700" />
-          </button>
-        </div>
-      </div>
+    <div className="mb-4 flex items-center justify-between gap-2 md:hidden">
+      <button
+        type="button"
+        onClick={() => router.back()}
+        aria-label="Kembali"
+        className="inline-flex h-9 items-center gap-1 rounded-full border border-border bg-card px-3 text-xs font-semibold text-foreground shadow-xs transition-colors hover:bg-secondary"
+      >
+        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+        <span>Kembali</span>
+      </button>
+
+      <button
+        type="button"
+        onClick={handleShare}
+        aria-label="Bagikan produk"
+        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-xs transition-colors hover:bg-accent hover:text-primary"
+      >
+        <Share2 className="h-4 w-4" aria-hidden="true" />
+      </button>
     </div>
   );
 }

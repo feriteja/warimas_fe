@@ -1,6 +1,6 @@
 import { SafeImage } from "@/components/SafeImage";
 import { ProductType, VariantType } from "@/types";
-import { Store } from "lucide-react";
+import { BadgeCheck, Store } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 import placeHolder from "../../../../public/images/placeholder-product.png";
 
@@ -25,7 +25,6 @@ export function ProductGallery({
     [selectedVariant?.imageUrl, product.imageUrl],
   );
 
-  // Auto-scroll thumbnails to keep selected variant in view
   useEffect(() => {
     if (selectedVariant && scrollRef.current) {
       const activeNode = scrollRef.current.querySelector(
@@ -42,21 +41,24 @@ export function ProductGallery({
   }, [selectedVariant]);
 
   return (
-    <div className="lg:col-span-4 space-y-4">
-      <div className="space-y-4">
-        <div className="aspect-square relative rounded-2xl overflow-hidden bg-slate-50 border border-slate-100 group">
+    <div className="space-y-4 lg:col-span-4">
+      <div className="space-y-3">
+        <div className="group relative aspect-square overflow-hidden rounded-3xl border border-border/80 bg-card shadow-xs">
           <SafeImage
             key={typeof mainImage === "string" ? mainImage : placeHolder.src}
             src={mainImage}
             alt={product.name}
             fill
             priority
+            fetchPriority="high"
             sizes="(min-width: 1024px) 33vw, 100vw"
-            className="object-cover transition-transform duration-700 group-hover:scale-105"
+            className={`object-cover transition-transform duration-500 group-hover:scale-105 ${
+              isOutOfStock ? "grayscale" : ""
+            }`}
           />
           {isOutOfStock && (
-            <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] flex items-center justify-center">
-              <span className="bg-white/90 text-slate-900 px-6 py-3 rounded-full font-bold text-sm uppercase tracking-widest shadow-xl">
+            <div className="absolute inset-0 flex items-center justify-center bg-foreground/45 backdrop-blur-[2px]">
+              <span className="rounded-full bg-brand-coral px-5 py-2 text-xs font-bold uppercase tracking-wider text-brand-coral-foreground shadow-lg">
                 Stok Habis
               </span>
             </div>
@@ -67,57 +69,57 @@ export function ProductGallery({
         {variants.length > 1 && (
           <div
             ref={scrollRef}
-            className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide"
+            className="no-scrollbar flex gap-2.5 overflow-x-auto pb-1"
           >
-            {variants.map((v) => (
-              <button
-                aria-pressed={selectedVariant?.id === v.id}
-                key={v.id}
-                data-variant-id={v.id}
-                onClick={() => setSelectedVariant(v)}
-                className={`
-                      relative w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 transition-all duration-300 border
-                      ${
-                        selectedVariant?.id === v.id
-                          ? "ring-2 ring-slate-900 ring-offset-2 opacity-100 border-transparent"
-                          : "opacity-70 hover:opacity-100 border-slate-200"
-                      }
-                    `}
-              >
-                <SafeImage
-                  src={v.imageUrl || placeHolder}
-                  alt={v.name}
-                  fill
-                  sizes="64px"
-                  className="object-cover"
-                />
-              </button>
-            ))}
+            {variants.map((v) => {
+              const isSelected = selectedVariant?.id === v.id;
+              return (
+                <button
+                  type="button"
+                  aria-pressed={isSelected}
+                  aria-label={`Lihat gambar varian ${v.name}`}
+                  key={v.id}
+                  data-variant-id={v.id}
+                  onClick={() => setSelectedVariant(v)}
+                  className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-card transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
+                    isSelected
+                      ? "border-primary opacity-100 shadow-xs"
+                      : "border-border/80 opacity-75 hover:border-primary/40 hover:opacity-100"
+                  }`}
+                >
+                  <SafeImage
+                    src={v.imageUrl || product.imageUrl || placeHolder}
+                    alt={v.name}
+                    fill
+                    sizes="64px"
+                    className="object-cover"
+                  />
+                </button>
+              );
+            })}
           </div>
         )}
       </div>
 
-      {/* Seller Info */}
-      <div className="hidden lg:flex items-center gap-4 p-4 bg-slate-50 rounded-xl border border-slate-100">
-        <div className="w-14 h-14 bg-slate-100 rounded-full flex items-center justify-center text-slate-600">
-          <Store size={24} />
+      {/* Seller Info Card */}
+      <div className="hidden items-center gap-3.5 rounded-2xl border border-border/80 bg-card p-4 shadow-[0_1px_2px_rgba(20,33,26,0.03)] lg:flex">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent text-primary">
+          <Store size={22} aria-hidden="true" />
         </div>
-        <div>
-          <div className="flex items-center gap-2">
-            <p className="font-bold text-slate-900 text-lg">
-              {product.sellerName || "Official Store"}
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <p className="truncate text-sm font-bold text-foreground">
+              {product.sellerName || "Warimas Official"}
             </p>
-            <span className="bg-slate-900 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
-              Official
-            </span>
+            <BadgeCheck
+              className="h-4 w-4 shrink-0 text-primary"
+              aria-hidden="true"
+            />
           </div>
-          <p className="text-sm text-slate-500 mt-0.5">
-            Online • Jakarta Pusat
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            Mitra Terverifikasi • Siap Kirim
           </p>
         </div>
-        <button className="ml-auto text-slate-900 font-bold text-sm hover:underline">
-          Kunjungi Toko
-        </button>
       </div>
     </div>
   );

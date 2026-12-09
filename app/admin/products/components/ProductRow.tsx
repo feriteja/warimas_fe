@@ -12,39 +12,39 @@ export default function ProductRow({ product }: { product: ProductType }) {
       : "/images/placeholder-product.png";
 
   return (
-    <div className="flex items-center gap-4 p-4 border-b hover:bg-gray-50 transition">
-      {/* Image */}
-      <div className="w-16 h-16 rounded-lg bg-gray-100 flex items-center justify-center overflow-hidden">
+    <div className="flex items-center gap-4 border-b border-border/70 p-4 transition-colors hover:bg-surface-subtle/60">
+      <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border/70 bg-surface-subtle">
         {imageSrc ? (
           <Image
             src={imageSrc}
             alt={product.name}
-            width={64}
-            height={64}
-            className="object-cover"
+            width={56}
+            height={56}
+            className="h-full w-full object-cover"
             onError={() => setImgError(true)}
           />
         ) : (
-          <ImageOff className="text-gray-400" size={24} />
+          <ImageOff className="text-muted-foreground" size={20} />
         )}
       </div>
 
-      {/* Info */}
-      <div className="flex-1 min-w-0">
-        <p className="font-medium truncate">{product.name}</p>
-        <p className="text-sm text-gray-500 truncate">{product.sellerName}</p>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-bold text-foreground">
+          {product.name}
+        </p>
+        <p className="truncate text-xs text-muted-foreground">
+          {product.sellerName}
+        </p>
       </div>
 
-      {/* Status */}
       <span
-        className={`px-3 py-1 text-sm rounded-xl border capitalize
-          ${
-            product.status === "active"
-              ? "bg-green-50 text-green-700 border-green-300"
-              : product.status === "hidden"
-              ? "bg-yellow-50 text-yellow-700 border-yellow-300"
-              : "bg-red-50 text-red-700 border-red-300"
-          }`}
+        className={`rounded-full border px-2.5 py-0.5 text-xs font-bold capitalize ${
+          product.status === "active"
+            ? "border-primary/25 bg-accent text-accent-foreground"
+            : product.status === "hidden"
+              ? "border-amber-200 bg-amber-50 text-amber-800"
+              : "border-brand-coral/25 bg-brand-coral-soft text-brand-coral"
+        }`}
       >
         {product.status}
       </span>

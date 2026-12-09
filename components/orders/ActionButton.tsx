@@ -30,8 +30,8 @@ export default function ActionButton({
   const handleStatusChange = () => {
     if (!changeStatus || !orderId) return;
     const showToast = showLoadingToast(
-      "Memperbarui status...",
-      `Order dengan id ${orderId}`
+      "Updating status...",
+      `Order #${orderId}`,
     );
 
     startTransition(async () => {
@@ -41,23 +41,23 @@ export default function ActionButton({
       });
       toast.dismiss(showToast);
       showSuccessToast(
-        "Berhasil memperbarui status",
-        `Order dengan id ${orderId} berhasil diperbarui ke status ${changeStatus}`,
-        <Check />
+        "Status updated",
+        `Order #${orderId} updated to ${changeStatus}`,
+        <Check />,
       );
       router.refresh();
     });
   };
 
   const baseStyles =
-    "flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg transition-all duration-200 active:scale-[0.98]";
+    "inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-all duration-150 active:scale-[0.98] disabled:opacity-50";
   const variants = {
     primary:
-      "bg-gray-900 text-white hover:bg-gray-800 shadow-sm hover:shadow-md",
+      "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
     outline:
-      "bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 hover:border-gray-300",
+      "border border-border bg-card text-foreground hover:border-primary/40 hover:bg-accent hover:text-accent-foreground",
     danger:
-      "bg-white text-red-600 border border-red-200 hover:bg-red-50 hover:border-red-300",
+      "border border-brand-coral/30 bg-brand-coral-soft text-brand-coral hover:bg-brand-coral hover:text-brand-coral-foreground",
   };
 
   if (href) {
@@ -71,11 +71,13 @@ export default function ActionButton({
 
   return (
     <button
-      onClick={() => handleStatusChange()}
+      type="button"
+      disabled={isPending}
+      onClick={handleStatusChange}
       className={`${baseStyles} ${variants[variant]}`}
     >
       {isPending ? (
-        <Loader2 size={16} className="animate-spin text-blue-600" />
+        <Loader2 size={15} className="animate-spin" />
       ) : (
         <>
           {icon}

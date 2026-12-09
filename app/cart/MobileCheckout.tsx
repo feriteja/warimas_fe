@@ -1,4 +1,5 @@
 import { formatIDR } from "@/lib/utils";
+import { ArrowRight } from "lucide-react";
 
 type Props = {
   total: number;
@@ -8,23 +9,24 @@ type Props = {
 
 export function MobileCheckout({ total, selectedItems, onCheckout }: Props) {
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-slate-200 bg-white p-4 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] lg:hidden">
+    <div className="fixed bottom-16 left-0 right-0 z-40 border-t border-border bg-card/95 px-4 py-3 backdrop-blur-md shadow-[0_-6px_24px_rgba(20,33,26,0.08)] md:bottom-0 lg:hidden">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
         <div className="flex flex-col">
-          <span className="text-sm font-medium text-slate-500">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             Total Harga
           </span>
-          <span className="text-lg font-bold text-green-600">
+          <span className="text-lg font-extrabold text-primary tabular-nums">
             {formatIDR(total)}
           </span>
         </div>
         <button
-          disabled={total === 0}
-          onClick={() => onCheckout()}
-          className="rounded-xl bg-green-600 px-8 py-3 text-sm font-bold text-white shadow-lg
-           shadow-green-200 transition-all hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none"
+          type="button"
+          disabled={selectedItems === 0 || total === 0}
+          onClick={onCheckout}
+          className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45"
         >
-          Beli ({selectedItems})
+          <span>Checkout ({selectedItems})</span>
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
     </div>

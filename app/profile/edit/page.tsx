@@ -10,15 +10,15 @@ export default async function EditProfilePage() {
 
   try {
     user = await getProfile({ cookieHeader });
-  } catch (error) {
+  } catch {
     redirect("/login");
   }
 
   return (
-    <div className="mx-auto max-w-lg py-10 px-4">
-      <div className="rounded-2xl border border-gray-100 bg-white shadow-sm">
+    <main className="min-h-screen bg-background px-4 py-8 sm:py-10">
+      <div className="mx-auto max-w-lg rounded-3xl border border-border/80 bg-card shadow-sm">
         <EditProfileForm user={user} />
       </div>
-    </div>
+    </main>
   );
 }

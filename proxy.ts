@@ -1,8 +1,8 @@
-// middleware.ts
+// proxy.ts
 import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "./lib/auth";
 
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   // 1. Determine the response (Next or Redirect) based on Auth
   let response = NextResponse.next();
   const token = req.cookies.get("access_token")?.value;

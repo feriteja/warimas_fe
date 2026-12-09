@@ -1,20 +1,26 @@
 import { PaymentStatus } from "@/types";
 
 const statusStyles: Record<PaymentStatus, string> = {
-  REQUIRES_ACTION: "text-yellow-700 bg-yellow-50 ring-yellow-600/20",
-  PAID: "text-green-700 bg-green-50 ring-green-600/20",
-  FAILED: "text-red-700 bg-red-50 ring-red-600/20",
-  EXPIRED: "text-gray-700 bg-gray-50 ring-gray-600/20",
+  REQUIRES_ACTION:
+    "bg-amber-50 text-amber-800 ring-amber-600/20",
+  PAID: "bg-accent text-accent-foreground ring-primary/25",
+  FAILED: "bg-brand-coral-soft text-brand-coral ring-brand-coral/25",
+  EXPIRED: "bg-secondary text-muted-foreground ring-border",
+};
+
+const statusLabels: Record<PaymentStatus, string> = {
+  REQUIRES_ACTION: "Menunggu Pembayaran",
+  PAID: "Sudah Dibayar",
+  FAILED: "Gagal",
+  EXPIRED: "Kedaluwarsa",
 };
 
 export const StatusBadge = ({ status }: { status: PaymentStatus }) => {
-  let statusText = status;
-  if (status === "REQUIRES_ACTION") statusText = "Menunggu Pembayaran";
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${statusStyles[status]}`}
+      className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-bold ring-1 ring-inset ${statusStyles[status]}`}
     >
-      {statusText}
+      {statusLabels[status] || status}
     </span>
   );
 };

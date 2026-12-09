@@ -1,53 +1,108 @@
-import { Home, LayoutGrid, Tag, User } from "lucide-react";
+"use client";
+
+import { useCart } from "@/lib/store/cart";
+import { Home, LayoutGrid, Package, ShoppingCart, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+const HIDDEN_BOTTOM_NAV_ROUTES = [
+  "/admin",
+  "/product",
+  "/checkout",
+  "/login",
+  "/register",
+  "/invoice",
+];
+
 export default function BottomNavbar() {
   const pathname = usePathname();
+  const { items } = useCart();
+  const cartCount = items.length;
 
-  // Routes where bottom navbar should NOT be shown
-  const HIDDEN_NAVBAR_ROUTES = ["/product", "/checkout", "/login", "/invoice"];
-
-  const shouldHideNavbar = HIDDEN_NAVBAR_ROUTES.some((route) =>
+  const shouldHide = HIDDEN_BOTTOM_NAV_ROUTES.some((route) =>
     pathname.startsWith(route),
   );
 
-  if (shouldHideNavbar) return null;
+  if (shouldHide) return null;
+
+  const tabs = [
+    {
+      label: "Beranda",
+      href: "/",
+      icon: Home,
+      isActive: pathname === "/",
+    },
+    {
+      label: "Kategori",
+      href: "/category",
+      icon: LayoutGrid,
+      isActive:
+        pathname.startsWith("/category") || pathname.startsWith("/search"),
+    },
+    {
+      label: "Keranjang",
+      href: "/cart",
+      icon: ShoppingCart,
+      isActive: pathname.startsWith("/cart"),
+      badge: cartCount,
+    },
+    {
+      label: "Pesanan",
+      href: "/orders",
+      icon: Package,
+      isActive: pathname.startsWith("/orders"),
+    },
+    {
+      label: "Akun",
+      href: "/profile",
+      icon: User,
+      isActive:
+        pathname.startsWith("/profile") || pathname.startsWith("/settings"),
+    },
+  ];
 
   return (
-    <div className="fixed bottom-0 left-0 z-50 flex h-16 w-full items-center justify-around border-t border-gray-100 bg-white px-2 pb-safe md:hidden">
-      <BottomTab icon={<Home size={20} />} label="Home" active href="/" />
-      <BottomTab
-        icon={<LayoutGrid size={20} />}
-        label="Kategori"
-        href="/category"
-      />
-      <BottomTab icon={<Tag size={20} />} label="Promo" href="/promo" />
-      <BottomTab icon={<User size={20} />} label="Akun" href="/profile" />
-    </div>
-  );
-}
-
-function BottomTab({
-  icon,
-  label,
-  active = false,
-  href,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  active?: boolean;
-  href: string;
-}) {
-  return (
-    <Link
-      href={href}
-      className={`flex flex-col items-center justify-center gap-1 transition-colors ${
-        active ? "text-green-600" : "text-gray-400 hover:text-gray-600"
-      }`}
+    <nav
+      aria-label="Navigasi bawah"
+      className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-card/95 backdrop-blur-md md:hidden print:hidden"
     >
-      {icon}
-      <span className="text-[10px] font-bold tracking-tight">{label}</span>
-    </Link>
+      <ul className="grid h-16 grid-cols-5 items-stretch px-1">
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          return (
+            <li key={tab.href} className="flex">
+              <Link
+                href={tab.href}
+                aria-current={tab.isActive ? "page" : undefined}
+                className="relative flex flex-1 flex-col items-center justify-center gap-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring aria-[current=page]:font-bold aria-[current=page]:text-primary"
+              >
+                {/* Non-color active pill indicator */}
+                {tab.isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 h-0.5 w-8 rounded-b-full bg-primary"
+                  />
+                )}
+                <span className="relative">
+                  <Icon
+                    size={20}
+                    strokeWidth={tab.isActive ? 2.4 : 1.9}
+                    aria-hidden="true"
+                  />
+                  {typeof tab.badge === "number" && tab.badge > 0 && (
+                    <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-coral px-1 text-[9px] font-bold leading-none text-brand-coral-foreground ring-2 ring-card tabular-nums">
+                      {tab.badge > 99 ? "99+" : tab.badge}
+                    </span>
+                  )}
+                </span>
+                <span className="text-[10px] leading-none tracking-tight">
+                  {tab.label}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }

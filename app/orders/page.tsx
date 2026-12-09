@@ -5,20 +5,19 @@ import {
 import { SafeImage } from "@/components/SafeImage";
 import { getOrderList } from "@/services/order.service";
 import { Order, OrderFilterInput, OrderStatus } from "@/types";
+import { ArrowRight, Package, ShoppingBag } from "lucide-react";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
 
-// Helper for currency formatting
 const formatCurrency = (amount: number, currency: string) => {
   return new Intl.NumberFormat("id-ID", {
     style: "currency",
-    currency: currency,
+    currency: currency || "IDR",
     minimumFractionDigits: 0,
   }).format(amount);
 };
 
-// Helper for date formatting
 const formatDate = (dateString: string) => {
   return new Date(dateString).toLocaleDateString("id-ID", {
     day: "numeric",
@@ -29,6 +28,33 @@ const formatDate = (dateString: string) => {
   });
 };
 
+const STATUS_META: Record<string, { label: string; className: string }> = {
+  PENDING_PAYMENT: {
+    label: "Menunggu Bayar",
+    className: "bg-amber-50 text-amber-800 border-amber-200",
+  },
+  PAID: {
+    label: "Dibayar",
+    className: "bg-accent text-accent-foreground border-primary/20",
+  },
+  ACCEPTED: {
+    label: "Diproses",
+    className: "bg-accent text-accent-foreground border-primary/20",
+  },
+  SHIPPED: {
+    label: "Dikirim",
+    className: "bg-sky-50 text-sky-800 border-sky-200",
+  },
+  COMPLETED: {
+    label: "Selesai",
+    className: "bg-primary/10 text-primary border-primary/25",
+  },
+  CANCELLED: {
+    label: "Dibatalkan",
+    className: "bg-brand-coral-soft text-brand-coral border-brand-coral/25",
+  },
+};
+
 export default async function OrderPage({
   searchParams,
 }: {
@@ -37,25 +63,36 @@ export default async function OrderPage({
   const cookieStore = await cookies();
   const params = await searchParams;
 
-  // 1. Parse Query Param (SSR) for initial filter state
   const status = params.status || "ALL";
   const search = params.search || "";
-
-  // Serialize params to use as a key for Suspense
-  // This forces the Suspense boundary to reset when params change
   const suspenseKey = JSON.stringify(params);
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto">
+    <main className="min-h-screen bg-background px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <div className="mx-auto max-w-4xl">
+        {/* Breadcrumb */}
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-4 flex items-center gap-2 text-xs font-medium text-muted-foreground"
+        >
+          <Link href="/" className="transition-colors hover:text-primary">
+            Beranda
+          </Link>
+          <span aria-hidden="true">/</span>
+          <span className="font-semibold text-foreground">Pesanan Saya</span>
+        </nav>
+
         {/* Header */}
-        <div className="flex items-center justify-between mb-8">
+        <div className="mb-6 flex items-center gap-3.5">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-primary">
+            <Package className="h-5 w-5" aria-hidden="true" />
+          </div>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">
+            <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
               Riwayat Pesanan
             </h1>
-            <p className="text-sm text-gray-500 mt-1">
-              Kelola pembelian dan faktur terbaru Anda
+            <p className="text-xs text-muted-foreground sm:text-sm">
+              Pantau status pengiriman, faktur, dan pesan ulang kebutuhanmu
             </p>
           </div>
         </div>
@@ -71,7 +108,7 @@ export default async function OrderPage({
           />
         </Suspense>
       </div>
-    </div>
+    </main>
   );
 }
 
@@ -99,22 +136,42 @@ async function OrderListContent({
 
   return (
     <>
-      <div className="flex justify-end mb-4">
-        <span className="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded border border-blue-400">
+      <div className="mb-4 flex justify-end">
+        <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground tabular-nums">
           Total Pesanan: {pageInfo.totalItems}
         </span>
       </div>
 
-      <div className="space-y-6">
+      <div className="space-y-4">
         {items.map((order) => (
-          <Link key={order.externalId} href={`/orders/${order.externalId}`}>
+          <Link
+            key={order.externalId}
+            href={`/orders/${order.externalId}`}
+            className="block rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
             <OrderCard order={order} />
           </Link>
         ))}
 
         {items.length === 0 && (
-          <div className="text-center py-12 text-gray-500 bg-white rounded-lg border border-gray-200">
-            Tidak ada pesanan.
+          <div className="flex flex-col items-center justify-center rounded-3xl border border-border/80 bg-card px-6 py-16 text-center shadow-[0_1px_3px_rgba(20,33,26,0.04)]">
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent text-primary">
+              <ShoppingBag className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <h2 className="text-base font-bold text-foreground">
+              Belum ada pesanan
+            </h2>
+            <p className="mt-1 max-w-xs text-sm text-muted-foreground">
+              Pesanan yang kamu buat akan muncul di sini beserta status dan
+              fakturnya.
+            </p>
+            <Link
+              href="/category"
+              className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90"
+            >
+              <span>Mulai Belanja</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
         )}
       </div>
@@ -126,19 +183,19 @@ async function OrderListContent({
 
 function OrderListSkeleton() {
   return (
-    <div className="space-y-6 animate-pulse">
-      <div className="flex justify-end mb-4">
-        <div className="h-6 w-32 bg-gray-200 rounded"></div>
+    <div className="animate-pulse space-y-4">
+      <div className="flex justify-end">
+        <div className="h-6 w-32 rounded-full bg-muted" />
       </div>
       {[1, 2, 3].map((i) => (
         <div
           key={i}
-          className="bg-white rounded-lg border border-gray-200 h-48 overflow-hidden"
+          className="overflow-hidden rounded-3xl border border-border/80 bg-card"
         >
-          <div className="bg-gray-50/50 px-6 py-4 border-b border-gray-100 h-16"></div>
-          <div className="p-6 space-y-4">
-            <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-            <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+          <div className="h-16 border-b border-border/70 bg-surface-subtle/70 px-6 py-4" />
+          <div className="space-y-3 p-6">
+            <div className="h-4 w-3/4 rounded bg-muted" />
+            <div className="h-4 w-1/2 rounded bg-muted" />
           </div>
         </div>
       ))}
@@ -146,71 +203,89 @@ function OrderListSkeleton() {
   );
 }
 
-// --- Component: Individual Order Card ---
-// We can keep this in the same file for simplicity or move to /components
 function OrderCard({ order }: { order: Order }) {
+  const statusInfo = STATUS_META[order.status] ?? {
+    label: order.status,
+    className: "bg-secondary text-secondary-foreground border-border",
+  };
+
   return (
-    <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden hover:shadow-md transition-shadow duration-200">
+    <article className="group overflow-hidden rounded-3xl border border-border/80 bg-card shadow-[0_1px_3px_rgba(20,33,26,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md">
       {/* Card Header */}
-      <div className="bg-gray-50/50 px-6 py-4 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="text-xs text-gray-500 uppercase font-semibold tracking-wider">
-            Pesanan dibuat
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/70 bg-surface-subtle/70 px-5 py-4 sm:px-6">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              Tanggal
+            </div>
+            <div className="text-xs font-semibold text-foreground sm:text-sm">
+              {formatDate(order.timestamps.createdAt)}
+            </div>
           </div>
-          <div className="text-sm text-gray-900 font-medium">
-            {formatDate(order.timestamps.createdAt)}
+
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              Total
+            </div>
+            <div className="text-xs font-extrabold text-primary tabular-nums sm:text-sm">
+              {formatCurrency(order.pricing.total, order.pricing.currency)}
+            </div>
+          </div>
+
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              Kirim ke
+            </div>
+            <div className="max-w-[160px] truncate text-xs font-semibold text-foreground sm:text-sm">
+              {order.shipping.address.name}
+            </div>
           </div>
         </div>
-        <div>
-          <div className="text-xs text-gray-500 uppercase font-semibold tracking-wider">
-            Total
-          </div>
-          <div className="text-sm text-gray-900 font-medium">
-            {formatCurrency(order.pricing.total, order.pricing.currency)}
-          </div>
-        </div>
-        <div>
-          <div className="text-xs text-gray-500 uppercase font-semibold tracking-wider">
-            Kirim ke
-          </div>
-          <div className="text-sm text-gray-900 font-medium truncate max-w-[150px]">
-            {order.shipping.address.name}
-          </div>
-        </div>
-        <div className="text-right sm:ml-auto">
-          <span className="text-xs text-gray-400">#{order.externalId}</span>
+
+        <div className="flex items-center gap-2.5">
+          <span
+            className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${statusInfo.className}`}
+          >
+            {statusInfo.label}
+          </span>
+          <span className="font-mono text-xs text-muted-foreground">
+            #{order.externalId}
+          </span>
         </div>
       </div>
 
-      {/* Card Body (Items) */}
-      <div className="p-6">
-        <ul className="divide-y divide-gray-100">
+      {/* Card Body */}
+      <div className="p-5 sm:p-6">
+        <ul className="divide-y divide-border/70">
           {order.items.map((item) => (
-            <li key={item.id} className="py-4 first:pt-0 last:pb-0 flex gap-4">
-              <div className="flex-shrink-0 w-16 h-16 bg-gray-100 rounded-md overflow-hidden relative border border-gray-200">
-                {/* Use Next/Image for real implementation */}
+            <li
+              key={item.id}
+              className="flex items-center gap-4 py-3.5 first:pt-0 last:pb-0"
+            >
+              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-border/70 bg-surface-subtle">
                 <SafeImage
-                  src={item.variant.imageUrl || "/placeholder.png"}
+                  src={item.variant.imageUrl}
                   alt={item.variant.productName}
                   fill
-                  className="object-cover w-full h-full"
+                  sizes="64px"
+                  className="object-cover"
                 />
               </div>
 
-              <div className="flex-1 min-w-0">
-                <h3 className="text-sm font-medium text-gray-900">
+              <div className="min-w-0 flex-1">
+                <h3 className="truncate text-sm font-bold text-foreground transition-colors group-hover:text-primary">
                   {item.variant.productName}
                 </h3>
-                <p className="text-sm text-gray-500">{item.variant.name}</p>
-                <div className="mt-1 flex items-center text-xs text-gray-500">
-                  <span>
-                    Jml: {item.quantity} {item.quantityType.toLowerCase()}
-                  </span>
-                </div>
+                <p className="text-xs text-muted-foreground">
+                  {item.variant.name}
+                </p>
+                <p className="mt-1 text-xs font-medium text-muted-foreground tabular-nums">
+                  {item.quantity} {item.quantityType.toLowerCase()}
+                </p>
               </div>
 
-              <div className="text-right">
-                <p className="text-sm font-medium text-gray-900">
+              <div className="shrink-0 text-right">
+                <p className="text-sm font-bold text-foreground tabular-nums">
                   {formatCurrency(item.pricing.price, order.pricing.currency)}
                 </p>
               </div>
@@ -218,17 +293,6 @@ function OrderCard({ order }: { order: Order }) {
           ))}
         </ul>
       </div>
-
-      {/* Card Footer (Actions) */}
-      {/* <div className="bg-gray-50 px-6 py-3 border-t border-gray-100 flex justify-end gap-3">
-        <button className="text-sm font-medium text-blue-600 hover:text-blue-500">
-          Lihat Faktur
-        </button>
-        <div className="h-4 w-px bg-gray-300 self-center"></div>
-        <button className="text-sm font-medium text-blue-600 hover:text-blue-500">
-          Lacak Paket
-        </button>
-      </div> */}
-    </div>
+    </article>
   );
 }
